@@ -1,0 +1,133 @@
+@font-face {
+  font-family: 'Voucher-bcp';
+  src: url('../utils/fonts/Flexo.woff') format('woff');
+  font-weight: normal;
+  font-style: normal;
+}
+
+app-bcp-voucher {
+  button[data-voucher-share] {
+    font: inherit;
+  }
+
+  display: block;
+
+  .voucher-surface {
+    position: relative;
+    isolation: isolate;
+    container-type: size;
+    overflow: hidden;
+  }
+  .voucher-body {
+    height: 100%;
+    overflow: auto;
+    position: relative;
+    color: #111;
+    zoom: var(--voucher-body-zoom, 1);
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  .voucher-body {
+    font-family: 'Voucher-bcp', sans-serif;
+    background-color: #002a8d;
+    max-width: 480px;
+    min-height: 100cqh;
+    margin: 0 auto;
+    color: #202e44;
+  }
+
+  .bcp-header {
+    background-color: #002a8d;
+    height: 3rem;
+  }
+
+  .voucher {
+    background: #fff;
+    border-radius: 2rem 2rem 0 0;
+    min-height: calc(100cqh - 3rem);
+    display: flex;
+    flex-direction: column;
+    padding: 0 2rem 2rem;
+  }
+
+  .check-circle-wrap {
+    display: flex;
+    justify-content: center;
+    margin-top: -1.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .check-circle {
+    width: 3.5rem;
+    height: 3.5rem;
+    background-color: #f57c00;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .bcp-primary {
+    color: #002a8d;
+  }
+
+  .bcp-gray {
+    color: #606c7f;
+  }
+
+  .bcp-success {
+    color: #f57c00;
+  }
+
+  .amount {
+    font-size: 2.75rem;
+    font-weight: 500;
+    color: #002a8d;
+  }
+
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 0.75rem 0;
+    border-bottom: 0.5px solid #e5e7eb;
+  }
+
+  .row .label {
+    color: #1a1a2e;
+    font-size: 0.9375rem;
+  }
+
+  .row .value {
+    text-align: right;
+    line-height: 1.6;
+    font-size: 0.9375rem;
+  }
+
+  .bcp-button {
+    background-color: #f57c00;
+    color: #fff;
+    border: none;
+    border-radius: 2rem;
+    padding: 0.875rem 0;
+    font-size: 1rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    width: 80%;
+  }
+
+  .truncate {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 12.5rem;
+  }
+}

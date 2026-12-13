@@ -1,0 +1,100 @@
+@font-face {
+  font-family: 'Voucher-prexpe';
+  src: url('../utils/fonts/Inter.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+app-prexpe-voucher {
+  display: block;
+
+  .voucher-surface {
+    position: relative;
+    isolation: isolate;
+    container-type: size;
+    overflow: hidden;
+  }
+  .voucher-body {
+    height: 100%;
+    overflow: auto;
+    position: relative;
+    color: #111;
+    zoom: var(--voucher-body-zoom, 1);
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  .voucher-body {
+    font-family: 'Voucher-prexpe';
+    background: #fff url('./resources/prexpe.png') top center / contain no-repeat;
+    min-height: 100cqh;
+    position: relative;
+  }
+
+  .container {
+    min-height: 100cqh;
+    padding: 1.5rem;
+  }
+
+  .content {
+    width: 100%;
+    max-width: 430px;
+    margin-top: 15rem;
+  }
+
+  .title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #110027;
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .card {
+    background: #fff;
+    border: 1px solid #cfccd4;
+    border-radius: 0.5rem;
+    margin: 1.2rem 0.25rem;
+  }
+
+  .card-body {
+    padding: 0.5rem 0.75rem;
+  }
+
+  .label {
+    color: #70667d;
+    font-size: 0.7rem;
+  }
+
+  .value {
+    color: #110027;
+    font-size: 0.7rem;
+    font-weight: 500;
+    flex: 1;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  .divider {
+    border-top: 1px solid #cfccd4;
+    margin: 0.5rem 0;
+  }
+
+  .badge {
+    color: #110027;
+    background: #ffe97f;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.6rem;
+    height: 20px;
+    width: 45px;
+    font-size: 0.6rem;
+    display: inline-block;
+    text-align: center;
+    align-content: center;
+  }
+}

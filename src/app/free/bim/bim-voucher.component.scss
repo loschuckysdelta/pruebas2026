@@ -1,0 +1,112 @@
+@font-face {
+  font-family: 'Voucher-bim';
+  src: url('../utils/fonts/Roboto.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+app-bim-voucher {
+  display: block;
+
+  .voucher-surface {
+    position: relative;
+    isolation: isolate;
+    container-type: size;
+    overflow: hidden;
+  }
+  .voucher-body {
+    height: 100%;
+    overflow: auto;
+    position: relative;
+    color: #111;
+    zoom: var(--voucher-body-zoom, 1);
+  }
+  .voucher-content {
+    min-height: 100cqh;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  .voucher-body {
+    background: #f4f4f4;
+    font-family: 'Voucher-bim';
+  }
+
+  .btn-outline {
+    border: 1.5px solid #554aa0;
+    background: none;
+    color: #554aa0;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 700;
+    padding: 0.75rem;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow:
+      0 1px 1px rgba(0, 0, 0, 0.04),
+      0 2px 4px rgba(0, 0, 0, 0.08),
+      0 6px 12px rgba(0, 0, 0, 0.14);
+  }
+
+  hr {
+    border: none;
+    border-top: 2px solid #eee;
+  }
+
+  .progress-bar-wrap {
+    background: #fff;
+    height: 0.3rem;
+    position: relative;
+  }
+
+  .progress-bar-fill {
+    background: #3fc0ab;
+    height: 100%;
+    margin-right: 4rem;
+    border-radius: 1rem;
+  }
+
+  .progress-bar-logo {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .card div > span:first-child {
+    font-weight: 700;
+    margin-right: 4px;
+  }
+
+  .card div > span:last-child {
+    color: #8e8d8d;
+  }
+
+  .favoritos-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #e75480;
+    font-size: 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .link-volver {
+    color: #554aa0;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-thickness: 2px;
+    text-decoration-color: #554aa0;
+  }
+}

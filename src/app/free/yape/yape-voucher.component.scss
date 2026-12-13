@@ -1,0 +1,99 @@
+@font-face {
+  font-family: 'Voucher-yape';
+  src: url('../utils/fonts/Roboto.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+app-yape-voucher {
+  .yape-share-icon {
+    font-size: 1rem;
+    line-height: 1;
+  }
+
+  display: block;
+
+  .voucher-surface {
+    position: relative;
+    isolation: isolate;
+    container-type: size;
+    overflow: hidden;
+  }
+  .voucher-body {
+    height: 100%;
+    overflow: auto;
+    position: relative;
+    color: #111;
+    zoom: var(--voucher-body-zoom, 1);
+  }
+
+  .voucher-body {
+    --yape-bg-start: #4a1972;
+    --yape-bg-end: #742284;
+    --yape-purple-dark: #863c95;
+    --yape-purple-btn: #8c3d99;
+    --yape-purple-card: #52016a;
+    --yape-text-title: #413559;
+    --yape-text-name: #2e224a;
+    --yape-text-meta: #67617b;
+    --yape-text-label: #7b7388;
+    --yape-text-data: #3e364e;
+    --yape-teal: #06c7b1;
+    --yape-divider: #efedf1;
+    --yape-code-bg: #edecf2;
+    --yape-code-text: #2b2144;
+    --yape-badge-bg: #f5c035;
+    --yape-badge-text: #1a1000;
+  }
+
+  .voucher-body {
+    margin: 0;
+    padding: 0;
+    -webkit-touch-callout: none;
+    font-family: 'Voucher-yape';
+  }
+
+  .bg-yape-payment {
+    min-height: 100cqh;
+    background: #660185;
+    user-select: none;
+  }
+
+  .bg-yape-message {
+    background: linear-gradient(135deg, #fcf0fe 0%, #f5f3ff 50%, #edf5ff 100%);
+  }
+
+  .border-botton {
+    border-bottom: 1.5px solid var(--yape-divider);
+  }
+
+  .box-code {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 25px;
+    height: 25px;
+    background-color: var(--yape-code-bg);
+    color: var(--yape-code-text);
+    border-radius: 5px;
+    font-size: 1rem;
+  }
+
+  .text-uxs {
+    font-size: 0.68rem !important;
+  }
+
+  .p-badge-warn {
+    display: inline-block;
+    background: var(--yape-badge-bg) !important;
+    color: var(--yape-badge-text) !important;
+    line-height: 10px !important;
+  }
+
+  .p-badge-xs {
+    font-size: 10px !important;
+    font-weight: 500 !important;
+    border-radius: 4px !important;
+  }
+}

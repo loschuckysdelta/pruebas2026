@@ -1,0 +1,78 @@
+<main class="account">
+  <header>
+    <a routerLink="/" aria-label="Inicio"><img src="/logo.png" alt="Los Chuckys" width="86" /></a>
+    <a routerLink="/">Volver al inicio</a>
+  </header>
+
+  <h1>Mi cuenta</h1>
+  @if (account(); as user) {
+    <div class="panels">
+      <section aria-labelledby="profile-title">
+        <h2 id="profile-title">Mi perfil</h2>
+        @if (user.picture) {
+          <img class="avatar" [src]="user.picture" alt="Fotografía de perfil de Telegram"
+            referrerpolicy="no-referrer" width="64" height="64" />
+        }
+        <dl>
+          <dt>Nombre</dt><dd>{{ user.firstName || user.name || 'Sin compartir' }}</dd>
+          <dt>Apellido</dt><dd>{{ user.lastName || 'Sin compartir' }}</dd>
+          <dt>Usuario</dt><dd>{{ user.username ? '@' + user.username : 'Sin compartir' }}</dd>
+          <dt>Teléfono</dt><dd>{{ user.phone || 'Sin compartir' }}</dd>
+          <dt>ID de Telegram</dt><dd>{{ user.telegramId }}</dd>
+          <dt>ID de cuenta</dt><dd>{{ user.internalId }}</dd>
+          <dt>Estado</dt><dd>Cuenta registrada</dd>
+          <dt>Fecha de registro</dt><dd>{{ user.registeredAt | date:'short' }}</dd>
+          <dt>Último acceso</dt><dd>{{ user.lastLoginAt | date:'short' }}</dd>
+        </dl>
+      </section>
+
+      <div class="panels">
+        <section aria-labelledby="preferences-title">
+          <h2 id="preferences-title">Preferencias</h2>
+          <label for="account-theme">Apariencia</label>
+          <select id="account-theme" [value]="user.theme" [disabled]="busy()" (change)="updateTheme($event)">
+            <option value="dark">Oscuro</option>
+            <option value="light">Claro</option>
+          </select>
+        </section>
+
+        <section aria-labelledby="security-title">
+          <h2 id="security-title">Seguridad</h2>
+          <p>Inicio de sesión mediante Telegram.</p>
+          <p>Tu sesión vence el {{ user.sessionExpiresAt | date:'short' }}.</p>
+          <button class="account-button" type="button" [disabled]="busy()" (click)="logout()">Cerrar sesión</button>
+        </section>
+      </div>
+
+      <section aria-labelledby="access-title">
+        <h2 id="access-title">Historial de accesos</h2>
+        <p>Tus últimos 100 ingresos, con la hora local de este dispositivo.</p>
+        <ul>
+          @for (access of user.accesses; track $index) {
+            <li><time [attr.datetime]="access">{{ access | date:'medium' }}</time></li>
+          }
+        </ul>
+      </section>
+
+      <section aria-labelledby="privacy-title">
+        <h2 id="privacy-title">Privacidad</h2>
+        <p>Guardamos el perfil que comparte Telegram, tu preferencia de apariencia y las fechas de acceso.</p>
+        @if (user.phone) {
+          <button class="account-button" type="button" [disabled]="busy()" (click)="removePhone()">Eliminar teléfono</button>
+        }
+        <button class="account-button danger" type="button" [disabled]="busy()" (click)="confirmDelete.showModal()">
+          Eliminar mi cuenta
+        </button>
+        <dialog #confirmDelete aria-labelledby="delete-title">
+          <h2 id="delete-title">Eliminar mi cuenta</h2>
+          <p>Se borrarán tu perfil, tus preferencias y tu historial. También se cerrarán todas tus sesiones.</p>
+          <form method="dialog">
+            <button class="account-button" autofocus>Cancelar</button>
+            <button class="account-button danger" type="button" (click)="deleteAccount(confirmDelete)">Eliminar definitivamente</button>
+          </form>
+        </dialog>
+      </section>
+    </div>
+    <p role="status">{{ status() }}</p>
+  }
+</main>

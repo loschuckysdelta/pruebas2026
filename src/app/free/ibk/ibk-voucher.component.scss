@@ -1,0 +1,215 @@
+@font-face {
+  font-family: 'Voucher-ibk';
+  src: url('../utils/fonts/Inter.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+app-ibk-voucher {
+  display: block;
+
+  .voucher-surface {
+    position: relative;
+    isolation: isolate;
+    container-type: size;
+    overflow: hidden;
+  }
+  .voucher-body {
+    height: 100%;
+    overflow: auto;
+    position: relative;
+    color: #111;
+    zoom: var(--voucher-body-zoom, 1);
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  .voucher-body {
+    min-height: 100cqh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #04be4f;
+    font-family: 'Voucher-ibk';
+    text-align: center;
+  }
+
+  .ticket-card {
+    width: min(100%, 681px);
+    aspect-ratio: 680 / 860;
+    background: #04be4f;
+    padding: 70px 28px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  .ticket-top {
+    background: #fff;
+    border-radius: 14px 14px 0 0;
+    flex: 1;
+  }
+
+  .ticket-cut {
+    height: 44px;
+    flex-shrink: 0;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    position: relative;
+  }
+
+  .ticket-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #04be4f;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+  }
+
+  .ticket-circle--left {
+    left: -22px;
+  }
+
+  .ticket-circle--right {
+    right: -22px;
+  }
+
+  .ticket-dashed-line {
+    width: 100%;
+    border-top: 6px dashed #2ecc40;
+    z-index: 1;
+  }
+
+  .ticket-bottom {
+    background: #fff;
+    border-radius: 0 0 14px 14px;
+    height: 100px;
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.5rem;
+    text-align: center;
+  }
+
+  .ticket-bottom-text {
+    transform: translateY(-1rem);
+  }
+
+  .ticket-body {
+    height: 100%;
+  }
+
+  .logo-bank {
+    width: 15.5rem;
+    max-width: 100%;
+    height: auto;
+    margin: 1.5rem 0;
+  }
+
+  .logo-plin {
+    width: 5.5rem;
+    height: auto;
+    margin: 1rem 0;
+  }
+
+  .voucher-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    margin-top: 3rem;
+  }
+
+  .voucher-title {
+    font-size: 1.7rem;
+    font-weight: 400;
+    color: #0d1414;
+  }
+
+  .voucher-name {
+    font-size: 1.9rem;
+    font-weight: 700;
+    color: #000;
+    line-height: 1;
+    margin: 0.75rem 0 0.25rem;
+  }
+
+  .voucher-phone {
+    font-size: 1.5rem;
+    color: #0d1414;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .voucher-phone-dots {
+    font-size: 0.8rem;
+  }
+
+  .voucher-amount-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .voucher-group {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: 1rem 0 0.25rem;
+  }
+
+  .voucher-currency {
+    font-size: 2.5rem;
+    font-weight: 500;
+    color: #003ab8;
+    line-height: 1;
+  }
+
+  .voucher-amount {
+    font-size: 5rem;
+    font-weight: 500;
+    color: #003ab8;
+    line-height: 0.9;
+    letter-spacing: -0.15rem;
+  }
+
+  .voucher-check {
+    width: 3rem;
+    height: 3rem;
+    object-fit: contain;
+    margin-left: 1.2rem;
+    margin-top: 1rem;
+  }
+
+  .voucher-date {
+    font-size: 1.5rem;
+    color: #9b9d9c;
+    margin-top: -0.3rem;
+  }
+
+  .voucher-operation {
+    margin-top: 2.2rem;
+    font-size: 1.5rem;
+    color: #222;
+    font-weight: 400;
+  }
+
+  .voucher-operation span {
+    font-weight: 400;
+    color: #000;
+  }
+}

@@ -1,0 +1,228 @@
+import { createHash, randomBytes } from 'node:crypto';
+import express from 'express';
+import { createRemoteJWKSet, errors, jwtVerify } from 'jose';
+
+const issuer = 'https://oauth.telegram.org';
+export const clientId = '9147624464';
+const telegramKeys = createRemoteJWKSet(new URL(issuer + '/.well-known/jwks.json'));
+const challengeLifetime = 10 * 60 * 1000;
+const sessionLifetime = 7 * 24 * 60 * 60 * 1000;
+const randomToken = () => randomBytes(32).toString('base64url');
+const digest = value => createHash('sha256').update(value).digest('hex');
+const validToken = value => typeof value === 'string' && /^[\w-]{43}$/.test(value);
+const textClaim = value => typeof value === 'string' && value.length <= 256 ? value : null;
+
+function cookie(req, name) {
+  const value = req.headers.cookie?.split(';').map(part => part.trim())
+    .find(part => part.startsWith(name + '='))?.slice(name.length + 1);
+  return validToken(value) ? value : null;
+}
+
+function profileClaims(claims, sharePhone) {
+  let picture = null;
+  if (typeof claims.picture === 'string' && claims.picture.length <= 2048) {
+    const url = URL.parse(claims.picture);
+    if (url?.protocol === 'https:' && !url.username && !url.password) picture = url.href;
+  }
+  return {
+    name: textClaim(claims.name),
+    firstName: textClaim(claims.given_name),
+    lastName: textClaim(claims.family_name),
+    username: textClaim(claims.preferred_username),
+    picture,
+    phone: sharePhone && typeof claims.phone_number === 'string'
+      && /^\+?\d{1,15}$/.test(claims.phone_number) ? claims.phone_number : null,
+  };
+}
+
+function publicAccount(user, session) {
+  return {
+    internalId: user._id.toHexString(),
+    telegramId: user.telegramId,
+    ...user.profile,
+    registeredAt: user.registeredAt,
+    lastLoginAt: user.lastLoginAt,
+    accesses: user.accesses,
+    theme: user.theme ?? 'dark',
+    sessionExpiresAt: session.expiresAt,
+  };
+}
+
+export async function createApp({ db, origin, webRoot, keys = telegramKeys }) {
+  const app = express();
+  app.disable('x-powered-by');
+  app.use((req, res, next) => {
+    res.set({
+      'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
+      'Referrer-Policy': 'no-referrer',
+      'X-Content-Type-Options': 'nosniff',
+    });
+    next();
+  });
+
+  const secure = new URL(origin).protocol === 'https:';
+  const sessionCookie = secure ? '__Host-chuckys-session' : 'chuckys-session';
+  const challengeCookie = secure ? '__Host-chuckys-challenge' : 'chuckys-challenge';
+  const cookieOptions = { secure, httpOnly: true, sameSite: 'strict', path: '/' };
+  const users = db.collection('telegramUsers');
+  const challenges = db.collection('telegramChallenges');
+  await Promise.all([
+    users.createIndex({ telegramId: 1 }, { unique: true }),
+    users.createIndex({ 'sessions.hash': 1 }),
+    challenges.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
+  ]);
+
+  const api = express.Router();
+  app.use('/api/account', api);
+  api.use((req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    if (req.method !== 'GET' && (req.get('Origin') !== origin || !req.is('application/json'))) {
+      return res.status(403).json({ error: 'Solicitud no permitida.' });
+    }
+    next();
+  });
+  api.use(express.json({ limit: '12kb' }));
+
+  api.post('/challenge', async (req, res) => {
+    if (typeof req.body?.sharePhone !== 'boolean') return res.sendStatus(400);
+    const previous = cookie(req, challengeCookie);
+    const binding = randomToken();
+    const nonce = randomToken();
+    if (previous) await challenges.deleteOne({ bindingHash: digest(previous) });
+    await challenges.insertOne({
+      _id: nonce,
+      bindingHash: digest(binding),
+      sharePhone: req.body.sharePhone,
+      expiresAt: new Date(Date.now() + challengeLifetime),
+    });
+    res.cookie(challengeCookie, binding, { ...cookieOptions, maxAge: challengeLifetime });
+    res.json({ nonce, clientId: Number(clientId), expiresIn: challengeLifetime });
+  });
+
+  api.post('/telegram', async (req, res) => {
+    const binding = cookie(req, challengeCookie);
+    const token = req.body?.idToken;
+    if (!binding || typeof token !== 'string') return res.sendStatus(401);
+
+    let claims;
+    try {
+      ({ payload: claims } = await jwtVerify(token, keys, {
+        issuer,
+        audience: clientId,
+        algorithms: ['RS256'],
+        requiredClaims: ['exp', 'iat', 'sub', 'nonce'],
+        maxTokenAge: '10m',
+        clockTolerance: 5,
+      }));
+    } catch (error) {
+      if (error instanceof errors.JWKSNoMatchingKey || error instanceof errors.JWTExpired
+        || error instanceof errors.JWTClaimValidationFailed || error instanceof errors.JOSEAlgNotAllowed
+        || error instanceof errors.JWSInvalid || error instanceof errors.JWTInvalid
+        || error instanceof errors.JWSSignatureVerificationFailed) return res.sendStatus(401);
+      throw error;
+    }
+
+    const telegramId = Number.isSafeInteger(claims.id) ? String(claims.id) : claims.id;
+    if (typeof telegramId !== 'string' || !/^[1-9]\d{0,19}$/.test(telegramId) || !validToken(claims.nonce)) {
+      return res.sendStatus(401);
+    }
+    const now = new Date();
+    const challenge = await challenges.findOneAndDelete({
+      _id: claims.nonce,
+      bindingHash: digest(binding),
+      expiresAt: { $gt: now },
+    });
+    if (!challenge) return res.sendStatus(401);
+
+    const previousToken = cookie(req, sessionCookie);
+    if (previousToken) {
+      const previousHash = digest(previousToken);
+      await users.updateOne({ 'sessions.hash': previousHash }, { $pull: { sessions: { hash: previousHash } } });
+    }
+    const sessionToken = randomToken();
+    const session = { hash: digest(sessionToken), expiresAt: new Date(+now + sessionLifetime) };
+    const profile = profileClaims(claims, challenge.sharePhone);
+    const update = {
+      $setOnInsert: { registeredAt: now, theme: 'dark' },
+      $set: { profile },
+      $max: { lastLoginAt: now },
+      $push: {
+        accesses: { $each: [now], $sort: -1, $slice: 100 },
+        sessions: { $each: [session], $sort: { expiresAt: -1 }, $slice: 20 },
+      },
+    };
+    let user;
+    try {
+      user = await users.findOneAndUpdate({ telegramId }, update, { upsert: true, returnDocument: 'after' });
+    } catch (error) {
+      if (error.code !== 11000) throw error;
+      user = await users.findOneAndUpdate({ telegramId }, update, { returnDocument: 'after' });
+      if (!user) return res.sendStatus(409);
+    }
+    res.clearCookie(challengeCookie, cookieOptions);
+    res.cookie(sessionCookie, sessionToken, { ...cookieOptions, maxAge: sessionLifetime });
+    res.json(publicAccount(user, session));
+  });
+
+  api.use(async (req, res, next) => {
+    const token = cookie(req, sessionCookie);
+    if (!token) return res.sendStatus(401);
+    const hash = digest(token);
+    const selector = { hash, expiresAt: { $gt: new Date() } };
+    const user = await users.findOne({ sessions: { $elemMatch: selector } });
+    if (!user) return res.sendStatus(401);
+    res.locals.account = user;
+    res.locals.session = user.sessions.find(session => session.hash === hash);
+    res.locals.owner = { _id: user._id, sessions: { $elemMatch: selector } };
+    next();
+  });
+
+  api.get('/me', (req, res) => res.json(publicAccount(res.locals.account, res.locals.session)));
+
+  api.patch('/preferences', async (req, res) => {
+    const theme = req.body?.theme;
+    if (theme !== 'dark' && theme !== 'light') return res.sendStatus(400);
+    const user = await users.findOneAndUpdate(res.locals.owner, { $set: { theme } }, { returnDocument: 'after' });
+    if (!user) return res.sendStatus(401);
+    res.json(publicAccount(user, res.locals.session));
+  });
+
+  api.delete('/phone', async (req, res) => {
+    const user = await users.findOneAndUpdate(
+      res.locals.owner, { $set: { 'profile.phone': null } }, { returnDocument: 'after' },
+    );
+    if (!user) return res.sendStatus(401);
+    res.json(publicAccount(user, res.locals.session));
+  });
+
+  api.post('/logout', async (req, res) => {
+    await users.updateOne(res.locals.owner, { $pull: { sessions: { hash: res.locals.session.hash } } });
+    res.clearCookie(sessionCookie, cookieOptions);
+    res.sendStatus(204);
+  });
+
+  api.delete('/me', async (req, res) => {
+    if (req.body?.confirm !== true) return res.sendStatus(400);
+    const { deletedCount } = await users.deleteOne(res.locals.owner);
+    if (!deletedCount) return res.sendStatus(401);
+    res.clearCookie(sessionCookie, cookieOptions);
+    res.sendStatus(204);
+  });
+
+  app.use('/api', (req, res) => res.sendStatus(404));
+  app.get('/ad.html', (req, res, next) => {
+    res.set('Content-Security-Policy', 'sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox');
+    next();
+  });
+  app.use(express.static(webRoot, { dotfiles: 'deny' }));
+  app.get('/cuenta', (req, res) => res.sendFile('index.html', { root: webRoot }));
+  app.use((error, req, res, next) => {
+    if (res.headersSent) return next(error);
+    if (error.type === 'entity.parse.failed' || error.type === 'entity.too.large') {
+      return res.status(error.status).json({ error: 'Solicitud no válida.' });
+    }
+    console.error('Error de servidor', error.name);
+    res.status(503).json({ error: 'Servicio temporalmente no disponible.' });
+  });
+  return app;
+}

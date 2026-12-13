@@ -1,0 +1,154 @@
+@font-face {
+  font-family: 'Voucher-lemon';
+  src: url('../utils/fonts/Manrope.woff2') format('woff2-variations');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+app-lemon-voucher {
+  display: block;
+
+  .voucher-surface {
+    position: relative;
+    isolation: isolate;
+    container-type: size;
+    overflow: hidden;
+  }
+  .voucher-body {
+    height: 100%;
+    overflow: auto;
+    position: relative;
+    color: #111;
+    zoom: var(--voucher-body-zoom, 1);
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  .voucher-body {
+    background: #050505;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100cqh;
+    font-family: 'Voucher-lemon';
+    font-weight: 550;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .card-container {
+    width: 100%;
+    max-width: 480px;
+    height: 100cqh;
+    background: #050505;
+    color: #fff;
+  }
+
+  .title {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .amount {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: #fff;
+  }
+
+  .currency {
+    font-size: 1.25rem;
+    font-weight: 500;
+    vertical-align: super;
+    margin-right: 2px;
+    color: #a0a0a0;
+  }
+
+  .recipient-name {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .date-text {
+    font-size: 0.9rem;
+    color: #a0a0a0;
+  }
+
+  .operation-box {
+    background: #141414;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .operation-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .operation-row.no-border {
+    border-bottom: none;
+  }
+
+  .operation-label {
+    color: #a0a0a0;
+    font-size: 0.95rem;
+  }
+
+  .operation-value {
+    color: #fff;
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 1rem;
+    background: #f4f4f4;
+    color: #000;
+    border: none;
+    border-radius: 50px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .btn-secondary {
+    width: 100%;
+    padding: 1rem;
+    background: #1f1f1f;
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .close-btn {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+    cursor: pointer;
+  }
+
+  .close-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
+}
