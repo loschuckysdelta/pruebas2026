@@ -12,7 +12,6 @@ API desde el mismo origen, copia `.env.example` a `.env` y configura:
 
 | Variable | Valor |
 | --- | --- |
-| `APP_ORIGIN` | Origen HTTPS de la web, por ejemplo `https://tu-dominio.example`. Para desarrollo puedes usar `http://localhost:3000`. |
 | `MONGODB_URI` | URI del usuario de MongoDB con permisos de lectura y escritura sobre la base del proyecto. |
 | `MONGODB_DB` | Nombre de la base. Si se omite, se usa la base indicada en la URI. |
 | `PORT` | Puerto HTTP del servidor Node. Predeterminado: `3000`. |
@@ -29,11 +28,19 @@ npm start
 ```
 
 `npm start` compila Angular y arranca el servidor. Si ya generaste la
-compilación, usa `npm run serve`. Abre la URL configurada en `APP_ORIGIN`.
+compilación, usa `npm run serve`. Abre `http://localhost:3000` o el puerto que hayas configurado.
 El servidor no escucha hasta conectarse a MongoDB y preparar los índices.
-En el despliegue puedes inyectar las mismas variables desde el entorno sin
-crear un archivo `.env`.
+La API deduce el origen a partir de la dirección de la solicitud. Para alojar
+el servidor Node detrás de un proxy con HTTPS, usa `HTTPS_ONLY=1` y conserva
+el encabezado `Host` del navegador al pasar la solicitud al servidor.
 
+## Vercel
+
+Importa el proyecto en Vercel. El archivo `vercel.json` configura la
+compilación de Angular, los archivos estáticos y la función de la cuenta.
+En **Environment Variables**, configura `MONGODB_URI` y, si corresponde,
+`MONGODB_DB`. Vercel asigna la URL y el puerto. Registra en **Allowed URLs**
+de @BotFather la dirección HTTPS que usarás para abrir la web.
 
 MongoDB crea las colecciones `telegramUsers` y `telegramChallenges` y sus
 índices durante el arranque. Las cuentas se identifican por el ID de Telegram.

@@ -48,7 +48,15 @@ function publicAccount(user, session) {
   };
 }
 
-export async function createApp({ db, origin, webRoot, keys = telegramKeys }) {
+function requestOrigin(req, secure) {
+  const host = req.get('Host');
+  if (!host || !/^(?:[a-z0-9.-]+|\[::1\])(?::\d+)?$/i.test(host)) return null;
+  const url = URL.parse((secure ? 'https://' : 'http://') + host);
+  if (!url || (!secure && !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname))) return null;
+  return url.origin;
+}
+
+export async function createApp({ db, secure = false, webRoot, keys = telegramKeys }) {
   const app = express();
   app.disable('x-powered-by');
   app.use((req, res, next) => {
@@ -60,7 +68,6 @@ export async function createApp({ db, origin, webRoot, keys = telegramKeys }) {
     next();
   });
 
-  const secure = new URL(origin).protocol === 'https:';
   const sessionCookie = secure ? '__Host-chuckys-session' : 'chuckys-session';
   const challengeCookie = secure ? '__Host-chuckys-challenge' : 'chuckys-challenge';
   const cookieOptions = { secure, httpOnly: true, sameSite: 'strict', path: '/' };
@@ -76,7 +83,8 @@ export async function createApp({ db, origin, webRoot, keys = telegramKeys }) {
   app.use('/api/account', api);
   api.use((req, res, next) => {
     res.set('Cache-Control', 'no-store');
-    if (req.method !== 'GET' && (req.get('Origin') !== origin || !req.is('application/json'))) {
+    const origin = requestOrigin(req, secure);
+    if (!origin || (req.method !== 'GET' && (req.get('Origin') !== origin || !req.is('application/json')))) {
       return res.status(403).json({ error: 'Solicitud no permitida.' });
     }
     next();
@@ -210,12 +218,14 @@ export async function createApp({ db, origin, webRoot, keys = telegramKeys }) {
   });
 
   app.use('/api', (req, res) => res.sendStatus(404));
-  app.get('/ad.html', (req, res, next) => {
-    res.set('Content-Security-Policy', 'sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox');
-    next();
-  });
-  app.use(express.static(webRoot, { dotfiles: 'deny' }));
-  app.get('/cuenta', (req, res) => res.sendFile('index.html', { root: webRoot }));
+  if (webRoot) {
+    app.get('/ad.html', (req, res, next) => {
+      res.set('Content-Security-Policy', 'sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox');
+      next();
+    });
+    app.use(express.static(webRoot, { dotfiles: 'deny' }));
+    app.get('/cuenta', (req, res) => res.sendFile('index.html', { root: webRoot }));
+  }
   app.use((error, req, res, next) => {
     if (res.headersSent) return next(error);
     if (error.type === 'entity.parse.failed' || error.type === 'entity.too.large') {
