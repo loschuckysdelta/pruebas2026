@@ -16,6 +16,7 @@ API desde el mismo origen, copia `.env.example` a `.env` y configura:
 | `MONGODB_DB` | Nombre de la base. Si se omite, se usa la base indicada en la URI. |
 | `TELEGRAM_CLIENT_ID` | Client ID numérico del bot en BotFather. |
 | `TELEGRAM_BOT_USERNAME` | Usuario público del bot. Abre automáticamente el chat tras un inicio de sesión exitoso. |
+| `BOT_USERS_API_URL` | URL HTTPS de `/api/users`, la misma que usa el bot para registrar perfiles. |
 | `PORT` | Puerto HTTP del servidor Node. Predeterminado: `3000`. |
 
 En @BotFather, abre **Bot Settings → Web Login** del bot indicado en
@@ -59,6 +60,15 @@ Tras iniciar sesión, la web abre Telegram en la misma pestaña con el parámetr
 `start=web`. El usuario pulsa
 «Iniciar» para que el bot procese el comando y registre el `telegramId` con su
 API existente. La web guarda el mismo identificador en MongoDB al iniciar sesión.
+
+Si configuras `BOT_USERS_API_URL` en el servidor o en Vercel, cada inicio de
+sesión verificado envía el ID, usuario, nombre y fecha de acceso a la misma
+ruta `POST /api/users` del bot. También envía el apellido y la URL de la foto
+cuando Telegram los entrega, y el teléfono si el usuario autoriza compartirlo.
+La
+ruta debe registrar o actualizar usando `telegramId` para evitar duplicados.
+MongoDB mantiene los datos de sesión y cuenta de la web. Si la API del bot
+falla, la web conserva el inicio de sesión y registra el fallo en el servidor.
 
 ## Privacidad y derechos de cuenta
 

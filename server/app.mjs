@@ -48,6 +48,31 @@ function publicAccount(user, session, botStartUrl) {
   };
 }
 
+async function syncBotUser(url, telegramId, profile, loginAt) {
+  if (!url) return;
+  const numericId = Number(telegramId);
+  try {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        telegramId: Number.isSafeInteger(numericId) ? numericId : telegramId,
+        username: profile.username || '',
+        nombre: profile.firstName || 'Usuario',
+        apellido: profile.lastName ?? undefined,
+        fotoUrl: profile.picture ?? undefined,
+        telefono: profile.phone ?? undefined,
+        ultimoInicioSesion: loginAt.toISOString(),
+      }),
+      redirect: 'error',
+      signal: AbortSignal.timeout(3000),
+    });
+    if (!response.ok) console.warn('Registro del bot rechazado', { status: response.status });
+  } catch {
+    console.warn('No se pudo sincronizar el registro del bot.');
+  }
+}
+
 function requestOrigin(req, secure) {
   const host = req.get('Host');
   if (!host || !/^(?:[a-z0-9.-]+|\[::1\])(?::\d+)?$/i.test(host)) return null;
@@ -67,6 +92,9 @@ export async function createApp({ db, secure = false, webRoot, keys = telegramKe
   const botStartUrl = /^[a-z][a-z0-9_]{4,31}$/i.test(botUsername)
     ? `https://t.me/${botUsername}?start=web`
     : null;
+  const usersApi = URL.parse(process.env.BOT_USERS_API_URL?.trim() ?? '');
+  const botUsersUrl = usersApi?.protocol === 'https:' && usersApi.pathname === '/api/users'
+    && !usersApi.username && !usersApi.password && !usersApi.search && !usersApi.hash ? usersApi : null;
   const adminIds = new Set((process.env.ACCOUNT_ADMIN_TELEGRAM_IDS ?? '').split(',').map(id => id.trim())
     .filter(id => /^[1-9]\d{0,19}$/.test(id)));
   const app = express();
@@ -187,6 +215,7 @@ export async function createApp({ db, secure = false, webRoot, keys = telegramKe
       user = await users.findOneAndUpdate(activeAccount, update, { returnDocument: 'after' });
       if (!user) return res.status(403).json({ error: 'Esta cuenta no está disponible.' });
     }
+    await syncBotUser(botUsersUrl, telegramId, profile, now);
     res.clearCookie(challengeCookie, cookieOptions);
     res.cookie(sessionCookie, sessionToken, { ...cookieOptions, maxAge: sessionLifetime });
     res.json(publicAccount(user, session, botStartUrl));

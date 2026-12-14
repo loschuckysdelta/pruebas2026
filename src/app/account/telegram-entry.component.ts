@@ -63,7 +63,7 @@ function loadSdk(): Promise<LoginSdk> {
       </button>
       <label>
         <input type="checkbox" [checked]="sharePhone" [disabled]="busy()" (change)="changePhone($event)" />
-        Solicitar a Telegram que comparta mi teléfono (opcional)
+        Autorizar que Telegram comparta mi teléfono con este sitio y el registro del bot (opcional)
       </label>
       @if (status()) { <p role="status">{{ status() }}</p> }
       <button type="button" class="close-dialog" (click)="dismiss(dialog)">Cerrar</button>
