@@ -3,7 +3,6 @@ import express from 'express';
 import { createRemoteJWKSet, errors, jwtVerify } from 'jose';
 
 const issuer = 'https://oauth.telegram.org';
-export const clientId = '9147624464';
 const telegramKeys = createRemoteJWKSet(new URL(issuer + '/.well-known/jwks.json'));
 const challengeLifetime = 10 * 60 * 1000;
 const sessionLifetime = 7 * 24 * 60 * 60 * 1000;
@@ -57,6 +56,12 @@ function requestOrigin(req, secure) {
 }
 
 export async function createApp({ db, secure = false, webRoot, keys = telegramKeys }) {
+  const clientId = process.env.TELEGRAM_CLIENT_ID?.trim() ?? '';
+  if (!/^[1-9]\d*$/.test(clientId) || !Number.isSafeInteger(Number(clientId))) {
+    const error = new Error('Configura TELEGRAM_CLIENT_ID con el ID numérico de Telegram.');
+    error.code = 'TELEGRAM_CLIENT_ID_INVALID';
+    throw error;
+  }
   const adminIds = new Set((process.env.ACCOUNT_ADMIN_TELEGRAM_IDS ?? '').split(',').map(id => id.trim())
     .filter(id => /^[1-9]\d{0,19}$/.test(id)));
   const app = express();

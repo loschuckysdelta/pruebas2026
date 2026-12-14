@@ -23,6 +23,9 @@ export async function connectApp(options) {
 
 export function mongoStartupFailure(error) {
   const code = error.code ?? error.cause?.code;
+  if (code === 'TELEGRAM_CLIENT_ID_INVALID') {
+    return { code, message: 'Configura TELEGRAM_CLIENT_ID con el ID numérico de Telegram.' };
+  }
   if (code === 'MONGODB_URI_MISSING') {
     return { code, message: 'El servidor todavía no tiene configurada la conexión a MongoDB.' };
   }

@@ -14,10 +14,11 @@ API desde el mismo origen, copia `.env.example` a `.env` y configura:
 | --- | --- |
 | `MONGODB_URI` | URI del usuario de MongoDB con permisos de lectura y escritura sobre la base del proyecto. |
 | `MONGODB_DB` | Nombre de la base. Si se omite, se usa la base indicada en la URI. |
+| `TELEGRAM_CLIENT_ID` | Client ID numérico del bot en BotFather. |
 | `PORT` | Puerto HTTP del servidor Node. Predeterminado: `3000`. |
 
-En @BotFather, abre **Bot Settings → Web Login** del bot con Client ID
-`9147624464`, registra el origen de tu web en **Allowed URLs** y conserva
+En @BotFather, abre **Bot Settings → Web Login** del bot indicado en
+`TELEGRAM_CLIENT_ID`, registra el origen de tu web en **Allowed URLs** y conserva
 `RS256` como algoritmo de firma. Para el SDK, el origen donde se muestra el
 botón debe estar autorizado. Termina TLS en el proxy de producción y conserva
 el encabezado `Cross-Origin-Opener-Policy: same-origin-allow-popups` del servidor.
@@ -38,7 +39,7 @@ el encabezado `Host` del navegador al pasar la solicitud al servidor.
 
 Importa el proyecto en Vercel. El archivo `vercel.json` configura la
 compilación de Angular, los archivos estáticos y la función de la cuenta.
-En **Environment Variables**, configura `MONGODB_URI` y, si corresponde,
+En **Environment Variables**, configura `MONGODB_URI`, `TELEGRAM_CLIENT_ID` y, si corresponde,
 `MONGODB_DB`. Vercel asigna la URL y el puerto. Registra en **Allowed URLs**
 de @BotFather la dirección HTTPS que usarás para abrir la web.
 
