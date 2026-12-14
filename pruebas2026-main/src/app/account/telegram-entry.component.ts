@@ -41,13 +41,9 @@ function loadSdk(): Promise<LoginSdk> {
   selector: 'app-telegram-entry',
   imports: [RouterLink],
   template: `
-    @if (accounts.account(); as account) {
+    @if (accounts.account()) {
       <div class="telegram-entry">
         <a class="account-button" routerLink="/cuenta">Mi cuenta</a>
-        @if (account.botStartUrl; as botStartUrl) {
-          <a class="account-button bot-link" [href]="botStartUrl" target="_blank" rel="noopener noreferrer">Abrir bot</a>
-          <p>Pulsa «Iniciar» en Telegram para registrarte en el bot.</p>
-        }
         <a class="privacy-link" routerLink="/privacidad">Privacidad y derechos de cuenta</a>
       </div>
     }
@@ -76,7 +72,6 @@ function loadSdk(): Promise<LoginSdk> {
   styles: `
     :host { display: block; }
     .telegram-entry { text-align: center; margin: 0 0 1rem; }
-    .bot-link { margin-inline-start: .5rem; }
     .privacy-link { display: block; width: fit-content; margin: .5rem auto 0; text-decoration: underline; }
     .demo-form { position: relative; }
     .form-unlock {
@@ -213,7 +208,12 @@ export class TelegramEntryComponent {
         await this.accounts.login(result.id_token);
         if (!this.destroy.destroyed) {
           dialog.close();
-          requestAnimationFrame(() => document.getElementById('voucher-select')?.focus());
+          const botStartUrl = this.accounts.account()?.botStartUrl;
+          if (botStartUrl) {
+            window.location.assign(botStartUrl);
+          } else {
+            requestAnimationFrame(() => document.getElementById('voucher-select')?.focus());
+          }
         }
       } catch (error) {
         await this.prepareForRetry(error instanceof Error ? error.message : 'No se pudo iniciar sesión.');

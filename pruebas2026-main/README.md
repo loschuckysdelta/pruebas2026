@@ -15,7 +15,7 @@ API desde el mismo origen, copia `.env.example` a `.env` y configura:
 | `MONGODB_URI` | URI del usuario de MongoDB con permisos de lectura y escritura sobre la base del proyecto. |
 | `MONGODB_DB` | Nombre de la base. Si se omite, se usa la base indicada en la URI. |
 | `TELEGRAM_CLIENT_ID` | Client ID numérico del bot en BotFather. |
-| `TELEGRAM_BOT_USERNAME` | Usuario público del bot. Habilita el enlace «Abrir bot» después de iniciar sesión. |
+| `TELEGRAM_BOT_USERNAME` | Usuario público del bot. Abre automáticamente el chat tras un inicio de sesión exitoso. |
 | `PORT` | Puerto HTTP del servidor Node. Predeterminado: `3000`. |
 
 En @BotFather, abre **Bot Settings → Web Login** del bot indicado en
@@ -55,7 +55,8 @@ opcional del teléfono, cuyo valor solo se guarda si Telegram lo entrega en
 el token firmado. Un nuevo acceso sin teléfono autorizado lo elimina del
 perfil local.
 
-«Abrir bot» abre Telegram con el parámetro `start=web`. El usuario pulsa
+Tras iniciar sesión, la web abre Telegram en la misma pestaña con el parámetro
+`start=web`. El usuario pulsa
 «Iniciar» para que el bot procese el comando y registre el `telegramId` con su
 API existente. La web guarda el mismo identificador en MongoDB al iniciar sesión.
 
