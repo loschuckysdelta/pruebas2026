@@ -1,0 +1,82 @@
+@font-face {
+  font-family: 'Voucher-scotiabank';
+  src: url('../utils/fonts/Scotia.woff') format('woff');
+  font-weight: normal;
+  font-style: normal;
+}
+
+app-scotiabank-voucher {
+  display: block;
+
+  .voucher-surface {
+    position: relative;
+    isolation: isolate;
+    container-type: size;
+    overflow: hidden;
+  }
+  .voucher-body {
+    height: 100%;
+    overflow: auto;
+    position: relative;
+    color: #111;
+    zoom: var(--voucher-body-zoom, 1);
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  .voucher-body,
+  .voucher-body {
+    height: 100%;
+  }
+
+  .voucher-body {
+    font-family: 'Voucher-scotiabank', sans-serif;
+    background: #fff;
+    max-width: 480px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hero-section {
+    background: #f6f7fc;
+  }
+
+  .divider-v {
+    width: 1px;
+    height: 25px;
+    background: #ccc;
+  }
+
+  .detail-card {
+    border: 1px solid #e0e0e0;
+    border-radius: 0.5rem;
+    overflow: hidden;
+  }
+
+  .row-item span:first-child {
+    min-width: 110px;
+  }
+
+  .email-footer {
+    background: #f6f7fc;
+    color: #333333;
+  }
+
+  .action-circle {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid #e0e0e0;
+  }
+
+  .color-base {
+    color: #333333;
+  }
+}

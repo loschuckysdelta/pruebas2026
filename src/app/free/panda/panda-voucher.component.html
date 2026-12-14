@@ -1,0 +1,92 @@
+<div class="voucher-surface" [style.aspect-ratio]="ratio()">
+   <div class="voucher-body">
+      <div>
+         <div class="box">
+
+            <div class="titulo">
+               Operación Exitosa
+            </div>
+
+            <div class="monto">
+               S/ <span style="display: contents" [innerHTML]="fields().MONTO"></span>
+            </div>
+
+            <div class="fecha">
+               <span style="display: contents" [innerHTML]="fields().FECHA"></span> - <span style="display: contents"
+                  [innerHTML]="fields().HORA"></span>
+            </div>
+
+         </div>
+      </div>
+
+      <div class="container">
+
+         <div class="row border">
+            <span class="label">
+               Operación
+            </span>
+
+            <span class="value">
+               Enviar a número de celular
+            </span>
+         </div>
+
+         <div class="row border">
+            <span class="label">
+               Destinatario
+            </span>
+
+            <span class="value">
+               <span style="display: contents" [innerHTML]="fields().DESTINATARIO"></span>
+            </span>
+         </div>
+
+         <div class="row border">
+            <span class="label">
+               Entidad
+            </span>
+
+            <span class="value">
+               <span style="display: contents" [innerHTML]="fields().ENTIDAD"></span>
+            </span>
+         </div>
+
+         <div class="row border">
+            <span class="label">
+               Comisión
+            </span>
+
+            <span class="value">
+               S/ 0.00
+            </span>
+         </div>
+
+         <div class="row border">
+            <span class="label">
+               CCI
+            </span>
+
+            <span class="value">
+               <span style="display: contents" [innerHTML]="fields().CCI"></span>
+            </span>
+         </div>
+
+         <span style="display: contents" [innerHTML]="fields().MENSAJES_ROW"></span>
+
+         <div class="row">
+            <span class="label">
+               Código
+            </span>
+
+            <span class="value">
+               <span style="display: contents" [innerHTML]="fields().CODIGO"></span>
+            </span>
+         </div>
+
+      </div>
+   </div>
+   <app-voucher-image-exit [cover]="true" [areas]="[
+    { label: 'Ir al inicio', x: 26, y: 75, width: 39, height: 6 },
+    { label: 'Compartir imagen', x: 71, y: 75, width: 41, height: 6, share: true }
+  ]" />
+</div>

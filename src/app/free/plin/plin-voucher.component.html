@@ -1,0 +1,58 @@
+<div class="voucher-surface" [style.aspect-ratio]="ratio()">
+  <div class="voucher-body flex flex-column">
+    <div class="header-green flex justify-content-center align-items-center">
+      <img src="/free/plin/resources/plin.webp" alt="Plin" class="plin-logo">
+    </div>
+
+    <div class="card-white flex flex-column">
+      <div class="voucher-content px-4 pt-4 pb-3">
+        <h2 class="text-plin-green success-title">Plineo exitoso</h2>
+        <div class="amount-container flex gap-2 text-plin-green mt-3">
+          <span class="amount-currency">S/</span>
+          <span class="number-amount" [innerHTML]="fields().MONTO"></span>
+        </div>
+        <div class="recipient-info mt-3">
+          <p class="recipient-name">a <span [innerHTML]="fields().NOMBRE"></span></p>
+          <p class="date-text mt-1" [innerHTML]="fields().FECHA"></p>
+        </div>
+        <div class="details-section mt-3">
+          <div class="detail-row flex justify-content-between align-items-center py-3">
+            <span class="detail-label">Enviado a</span>
+            <span class="detail-value">
+              <span [innerHTML]="fields().CELULAR"></span><span [innerHTML]="fields().DESTINO"></span>
+            </span>
+          </div>
+          <div class="separator-light"></div>
+          <div class="detail-row flex justify-content-between align-items-center py-3">
+            <span class="detail-label">Cuenta de cargo</span>
+            <span class="detail-value">DEMO</span>
+          </div>
+          <div class="separator-light"></div>
+          <div class="detail-row flex justify-content-between align-items-center py-3">
+            <span class="detail-label">Código de operación</span>
+            <span class="detail-value operation-value">
+              {{ fields().OPERACION }}
+              <button type="button" class="copy-operation" aria-label="Copiar código de operación"
+                (click)="copyOperation()">
+                <img src="/free/plin/resources/copy-operation.svg" alt="" width="24" height="24">
+              </button>
+            </span>
+          </div>
+          @if (data().mensaje.trim()) {
+            <div class="message-section mt-3">
+              <span class="detail-label block mb-2">Mensaje</span>
+              <p class="m-0">“{{ data().mensaje }}”</p>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="buttons-container px-4 py-5 mb-2">
+        <button type="button" data-voucher-share class="plin-btn-primary font-medium mb-3">
+          Compartir <i class="pi pi-share-alt" aria-hidden="true"></i>
+        </button>
+        <button type="button" data-voucher-back class="plin-btn-outline font-medium">Volver a Plin</button>
+      </div>
+    </div>
+  </div>
+</div>

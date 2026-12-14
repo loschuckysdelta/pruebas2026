@@ -1,0 +1,136 @@
+@if (result; as data) {
+<section class="free-result" tabindex="0" aria-label="Vista del voucher" [style.background-color]="data.background"
+  (keydown.escape)="closeResult()">
+  <button type="button" class="btn-back" aria-label="Volver al formulario" (click)="closeResult()">
+    <i class="pi pi-arrow-left" aria-hidden="true"></i>
+  </button>
+  @if (canShareFromHeader) {
+  <button type="button" class="btn-back btn-share-header" aria-label="Compartir imagen" (click)="shareVoucher()">
+    <i class="pi pi-share-alt" aria-hidden="true"></i>
+  </button>
+  }
+  <div #voucherCapture class="voucher-wrapper" [style.--voucher-ratio]="data.inputs.ratio"
+    (click)="onVoucherClick($event)" (contextmenu)="$event.preventDefault()" (dragstart)="$event.preventDefault()">
+    <ng-container *ngComponentOutlet="data.component; inputs: data.inputs" />
+    @if (false) {
+    <app-voucher-watermark />
+    }
+  </div>
+  <div class="voucher-reveal" [class.voucher-reveal--ready]="voucherReady()" aria-hidden="true"></div>
+  @if (shareMessage()) {
+  <p class="voucher-share-status" role="status">{{ shareMessage() }}</p>
+  }
+</section>
+} @else {
+<div class="free-marquee" role="note">
+  <div class="free-marquee-track">
+    @for (group of 'ab'.split(''); track $index) {
+    <div class="free-marquee-group" [attr.aria-hidden]="$index === 1 ? 'true' : null">
+      @for (item of 'abcd'.split(''); track $index) {
+      <span>🚫 PROHIBIDA SU VENTA 🚫</span>
+      <span>🔥 EXCLUSIVO DE LOSCHUCKYS.COM 🔥</span>
+      }
+    </div>
+    }
+  </div>
+</div>
+<div class="free-container">
+  <header class="free-header">
+    <a href="https://loschuckys.com">
+      <img src="logo.png" alt="Los Chuckys" class="brand-emblem" width="180" />
+    </a>
+  </header>
+
+  <app-telegram-entry>
+  <form class="free-form" [attr.inert]="accounts.account() ? null : ''" autocomplete="off" (ngSubmit)="generate()">
+    <div class="form-group">
+      <label for="voucher-select">Formato</label>
+      <select id="voucher-select" name="formato" [ngModel]="selectedVoucher.key"
+        (ngModelChange)="onVoucherChange($event)" class="form-select">
+        @for (voucher of vouchers; track voucher.key; let i = $index) {
+        <option [value]="voucher.key">{{ i + 1 }}. {{ voucher.label }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="nombre">Nombre <span class="required">*</span></label>
+      <input id="nombre" name="nombre" type="text" [(ngModel)]="nombre" placeholder="Juan Pérez" class="form-input" />
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="monto">Monto <span class="required">*</span></label>
+        <div class="amount-field">
+          <span aria-hidden="true">S/</span>
+          <input #montoInput id="monto" name="monto" type="number" step="0.01" min="0" inputmode="decimal"
+            [ngModel]="monto" (ngModelChange)="onMontoChange($event, montoInput)" (keydown)="blockInvalidKeys($event)"
+            placeholder="0.00" class="form-input" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="digitos">
+          Dígitos
+          @if (isDigitosRequired()) {
+          <span class="required">*</span>
+          }
+        </label>
+        <input #digitosInput id="digitos" name="digitos" type="text" [ngModel]="digitos"
+          (ngModelChange)="onDigitosChange($event, digitosInput)" [placeholder]="getDigitosPlaceholder()"
+          [maxlength]="getDigitosMaxLength()" [disabled]="!isDigitosRequired()" class="form-input"
+          inputmode="numeric" />
+        @if (!isDigitosRequired()) {
+        <span class="form-hint">Este formato no requiere dígitos</span>
+        } @else if (voucherDigits !== digitos) {
+        <span class="form-hint">Este formato mostrará solo los últimos 3 dígitos.</span>
+        }
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="mensaje">Mensaje (opcional)</label>
+      <textarea id="mensaje" name="mensaje" [(ngModel)]="mensaje" placeholder="Comentario opcional" rows="3"
+        class="form-input form-textarea"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="destino">Destino (opcional)</label>
+      <input id="destino" name="destino" type="text" [(ngModel)]="destino" [placeholder]="selectedVoucher.default"
+        class="form-input" />
+    </div>
+
+    <button type="submit" class="btn-generate" [disabled]="!canGenerate || checkingAdblock() || adRemaining() > 0">
+      Generar Voucher
+    </button>
+  </form>
+  </app-telegram-entry>
+
+</div>
+}
+
+<dialog #adblockModal class="adblock-modal" aria-labelledby="adblock-title" aria-describedby="adblock-desc">
+  <div class="adblock-icon" aria-hidden="true">
+    <i class="pi pi-ban"></i>
+  </div>
+  <h2 id="adblock-title">Bloqueador detectado</h2>
+  <p id="adblock-desc">Por favor, desactiva tu bloqueador de anuncios y vuelve a pulsar Generar.</p>
+  <button type="button" class="btn-generate adblock-accept" (click)="closeAdblock()">Aceptar</button>
+  <small>La publicidad nos ayuda a mantener el servidor 💖</small>
+</dialog>
+
+<dialog #voucherAd class="voucher-ad" aria-labelledby="voucher-ad-title" (cancel)="closeAd($event)">
+  <header>
+    <h2 id="voucher-ad-title">Publicidad</h2>
+    <button type="button" aria-label="Cancelar generación" (click)="closeAd()">
+      <i class="pi pi-times" aria-hidden="true"></i>
+    </button>
+  </header>
+  @if (adRemaining() > 0) {
+  <div class="voucher-ad-slot">
+    <span>Visítanos en loschuckys.com</span>
+    <iframe src="/ad.html" title="Anuncio"
+      sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>
+  </div>
+  <p role="status">Tu voucher se mostrará en {{ adRemaining() }} s</p>
+  }
+</dialog>

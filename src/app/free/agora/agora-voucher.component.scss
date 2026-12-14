@@ -1,0 +1,88 @@
+@font-face {
+  font-family: 'Voucher-agora';
+  src: url('../utils/fonts/Inter.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+app-agora-voucher {
+  button[data-voucher-share] {
+    font: inherit;
+    text-align: inherit;
+  }
+
+  display: block;
+
+  .voucher-surface {
+    position: relative;
+    isolation: isolate;
+    container-type: size;
+    overflow: hidden;
+  }
+  .voucher-body {
+    height: 100%;
+    overflow: auto;
+    position: relative;
+    color: #111;
+    zoom: var(--voucher-body-zoom, 1);
+  }
+
+  .voucher-body,
+  .voucher-body {
+    margin: 0;
+    min-height: 100cqh;
+    font-family: 'Voucher-agora';
+    background: #ffffff;
+    max-width: 480px;
+    margin: 0 auto;
+    color: #1b1b1d;
+  }
+
+  .app {
+    min-height: 100cqh;
+    display: flex;
+    flex-direction: column;
+    background: #f5f5f5;
+  }
+
+  .header {
+    background: #00affe;
+    color: white;
+    padding: 3rem 1.5rem 4.5rem 2rem;
+  }
+
+  .card {
+    background: #fff;
+    margin-top: -3rem;
+    border-top-left-radius: 1.8rem;
+    border-top-right-radius: 1.8rem;
+    letter-spacing: -1px;
+    padding: 1.8rem;
+    flex: 1;
+  }
+
+  .row {
+    padding: 1rem 0;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .btn {
+    width: 100%;
+    border: none;
+    padding: 1.2rem;
+    border-radius: 0.5rem;
+    background: #00affe;
+    color: white;
+    font-size: 1rem;
+  }
+
+  .row span:first-child {
+    font-size: 0.97rem;
+    color: #9799a1;
+  }
+
+  .row span:last-child {
+    font-size: 0.97rem;
+    color: #4a4d53;
+  }
+}

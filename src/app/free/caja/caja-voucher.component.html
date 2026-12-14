@@ -1,0 +1,64 @@
+<div class="voucher-surface" [style.aspect-ratio]="ratio()">
+  <div class="voucher-body">
+    <div class="scale-wrapper">
+      <div class="voucher-container">
+
+        <div class="flex align-items-center gap-3 my-3">
+          <img [src]="fields().LOGO_CAJA" alt="" class="w-4rem">
+          <div class="header-title">Enviar dinero a contacto</div>
+        </div>
+
+        <div class="step-track mb-5">
+          <div class="step-circle"><i class="pi pi-check"></i></div>
+          <div class="step-line"></div>
+          <div class="step-circle"><i class="pi pi-check"></i></div>
+          <div class="step-line"></div>
+          <div class="step-circle"><i class="pi pi-check"></i></div>
+          <div class="step-line"></div>
+          <div class="step-circle"><i class="pi pi-check"></i></div>
+        </div>
+
+        <div class="flex justify-content-center mb-5">
+          <div class="success-badge">
+            <div class="check-circle font-bold"><i class="pi pi-check"></i></div>
+            <div class="ml-1">Operación exitosa</div>
+          </div>
+        </div>
+
+        <div class="voucher-card">
+
+          <div class="flex align-items-center justify-content-between my-3 px-3">
+            <div class="amount">S/ <span style="display: contents" [innerHTML]="fields().MONTO"></span></div>
+            <img [src]="fields().LOGO_RED" class="w-4rem mr-4">
+          </div>
+
+          <div class="detail-label">Destinatario</div>
+          <div class="detail-value"><span style="display: contents" [innerHTML]="fields().DESTINATARIO"></span></div>
+
+          <div class="detail-label">Teléfono de origen</div>
+          <div class="detail-value telefono-value"><span style="display: contents"
+              [innerHTML]="fields().TELEFONO"></span></div>
+
+          <div class="detail-label">Comisión</div>
+          <div class="detail-value">0.00</div>
+
+          <div class="detail-label">Código de operación</div>
+          <div class="detail-value"><span style="display: contents" [innerHTML]="fields().OPERACION"></span></div>
+
+          <div class="detail-label">Fecha y hora</div>
+          <div class="detail-value"><span style="display: contents" [innerHTML]="fields().FECHA_HORA"></span></div>
+
+          <div class="px-3">
+            <button type="button" data-voucher-back class="btn-listo my-3 shadow-2">Listo</button>
+          </div>
+
+          <div class="flex justify-content-center my-3">
+            <button type="button" data-voucher-share class="voucher-exit-plain link-compartir">Compartir</button>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>

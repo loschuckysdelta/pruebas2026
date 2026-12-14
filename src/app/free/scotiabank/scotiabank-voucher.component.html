@@ -1,0 +1,89 @@
+<div class="voucher-surface" [style.aspect-ratio]="ratio()">
+   <div class="voucher-body">
+      <div class="flex justify-content-between align-items-center px-3 pb-3 pt-3">
+         <div style="width:24px"></div>
+         <span class="font-bold text-base color-base">Constancia</span>
+         <button type="button" data-voucher-back aria-label="Cerrar voucher" class="voucher-exit-plain text-xl"
+            style="color:#999">✕</button>
+      </div>
+
+      <div class="hero-section flex flex-column align-items-center p-4 gap-2">
+         <div class="flex align-items-center gap-3 mb-1">
+            <img [src]="fields().LOGO_PLIN" style="width:50px" />
+            <div class="divider-v"></div>
+            <img [src]="fields().LOGO_SCOTIA" style="width:40px; padding:0.35rem" />
+         </div>
+         <p class="text-sm mb-2">Pagaste con Plin</p>
+         <div class="text-center mb-2">
+            <p class="font-bold text-xl mb-2"><span style="display: contents" [innerHTML]="fields().NOMBRE"></span></p>
+            <p class="font-bold text-4xl">S/ <span style="display: contents" [innerHTML]="fields().MONTO"></span></p>
+         </div>
+      </div>
+
+      <div class="detail-card mx-3 mt-3">
+
+         <div class="py-3 px-1">
+
+            <div class="row-item flex px-3 py-2 gap-3 text-sm">
+               <span>Fecha y hora</span>
+               <span><span style="display: contents" [innerHTML]="fields().FECHA"></span></span>
+            </div>
+
+            <div class="row-item flex px-3 py-2 gap-3 text-sm">
+               <span>Origen</span>
+               <span>Cuenta Digital SBP<br />*** *** 9390</span>
+            </div>
+
+            <div class="row-item flex px-3 py-2 gap-3 text-sm">
+               <span>Destino</span>
+               <span><span style="display: contents" [innerHTML]="fields().DIGITOS"></span></span>
+            </div>
+
+            <div class="row-item flex px-3 py-2 gap-3 text-sm">
+               <span>Comisión</span>
+               <span>Gratis</span>
+            </div>
+
+            <span style="display: contents" [innerHTML]="fields().MENSAJE"></span>
+
+            <div class="row-item flex px-3 py-2 gap-3 text-sm">
+               <span>N° de operación</span>
+               <span><span style="display: contents" [innerHTML]="fields().OPERACION"></span></span>
+            </div>
+
+         </div>
+
+         <div class="email-footer flex flex-column align-items-center px-3 py-3 gap-1 text-center">
+            <p class="text-xs">Enviamos el detalle de la operación a:</p>
+            <p class="text-sm font-bold">a******@gmail.com</p>
+         </div>
+
+      </div>
+
+      <div class="flex justify-content-around align-items-center px-4 py-5 mb-5 mt-auto">
+
+         <button type="button" data-voucher-back class="voucher-exit-plain flex flex-column align-items-center gap-2">
+            <div class="action-circle flex align-items-center justify-content-center">
+               <svg width="20" height="20" fill="none" viewBox="0 0 20 20">
+                  <path d="M12 4L6 10l6 6" stroke="#007EAB" stroke-width="2" stroke-linecap="round"
+                     stroke-linejoin="round" />
+               </svg>
+            </div>
+            <span class="text-xs font-bold color-base">Volver a Plin</span>
+         </button>
+
+         <button type="button" data-voucher-share class="voucher-exit-plain flex flex-column align-items-center gap-2" style="cursor:pointer">
+            <div class="action-circle flex align-items-center justify-content-center">
+               <svg width="20" height="20" fill="none" viewBox="0 0 20 20">
+                  <path d="M10 3v9M7 6l3-3 3 3" stroke="#007EAB" stroke-width="2" stroke-linecap="round"
+                     stroke-linejoin="round" />
+                  <path d="M4 13v3a1 1 0 001 1h10a1 1 0 001-1v-3" stroke="#007EAB" stroke-width="2"
+                     stroke-linecap="round" />
+               </svg>
+            </div>
+            <span class="text-xs font-bold color-base">Compartir</span>
+         </button>
+
+      </div>
+   </div>
+</div>

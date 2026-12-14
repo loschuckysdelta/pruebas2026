@@ -1,0 +1,90 @@
+@import 'primeicons/primeicons.css';
+@import 'primeflex/primeflex.css';
+
+:root {
+  --bg-primary: #0b0c10;
+  --bg-surface: #12141c;
+  --border-medium: rgba(255, 255, 255, 0.14);
+  --text-primary: #f1f5f9;
+  --text-muted: #8b92a5;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family:
+    'Inter',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+html {
+  scrollbar-gutter: stable;
+  color-scheme: dark;
+}
+
+html:has(app-free .free-result) {
+  scrollbar-gutter: auto;
+}
+
+app-free .free-result .voucher-surface {
+  inline-size: 100%;
+}
+
+app-free .free-result :where(.voucher-exit-plain) {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+}
+
+body { isolation: isolate; }
+body:not(:has(app-free .free-result))::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 70% 38% at 12% 0%, rgb(187 16 77 / 24%), transparent 85%),
+    radial-gradient(ellipse 65% 34% at 95% 5%, rgb(180 24 45 / 18%), transparent 85%);
+}
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; cursor: pointer; }
+
+html.account-light {
+  color-scheme: light;
+  --bg-primary: #f5f5fa;
+  --bg-surface: #fff;
+  --border-medium: #c7c6d1;
+  --text-primary: #242130;
+  --text-muted: #555165;
+}
+
+.account-button {
+  display: inline-block;
+  padding: .65rem .9rem;
+  border: 1px solid transparent;
+  border-radius: .5rem;
+  background: #096c9d;
+  color: #fff;
+  font-size: .9rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.account-button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.account-button:disabled { opacity: .65; cursor: wait; }

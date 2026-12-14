@@ -1,0 +1,166 @@
+@font-face {
+  font-family: 'Voucher-sip';
+  src: url('../utils/fonts/Inter.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+app-sip-voucher {
+  display: block;
+
+  .voucher-surface {
+    position: relative;
+    isolation: isolate;
+    container-type: size;
+    overflow: hidden;
+  }
+  .voucher-body {
+    height: 100%;
+    overflow: auto;
+    position: relative;
+    color: #111;
+    zoom: var(--voucher-body-zoom, 1);
+  }
+
+  *,
+  *::before,
+  *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  .voucher-body,
+  .voucher-body {
+    width: 100%;
+    height: 100%;
+  }
+
+  .voucher-body {
+    font-family: 'Voucher-sip';
+    background: #ffffff;
+    display: flex;
+    justify-content: center;
+  }
+
+  .voucher {
+    position: relative;
+    width: 100%;
+  }
+
+  .watermark {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.12;
+    z-index: 10;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .content-check {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 5rem;
+    margin-top: 4rem;
+  }
+
+  .check-circle {
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    background: #1dcf79;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .titulo {
+    text-align: center;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #4b4d50;
+    margin-top: 0.5rem;
+  }
+
+  .slash {
+    font-size: 1.2em;
+    display: inline-block;
+    transform: translateY(0.03em);
+    margin: 0 -0.03em;
+  }
+
+  .monto {
+    text-align: center;
+    font-size: 2rem;
+    font-weight: 700;
+    color: #1b1b1d;
+    margin-bottom: 1.5rem;
+  }
+
+  .card {
+    background: #f7f7f7;
+    border-radius: 0.5rem;
+    padding: 1.5rem;
+    margin: 1.5rem 1rem;
+  }
+
+  .card .label {
+    font-size: 0.875rem;
+    color: #9f9fa1;
+    margin-bottom: 0.25rem;
+  }
+
+  .card .value {
+    font-size: 0.85rem;
+    color: #1b1b1b;
+    margin-bottom: 1rem;
+    line-height: 1.5;
+  }
+
+  .card .value:last-child {
+    margin-bottom: 0;
+  }
+
+  .badge {
+    display: inline-block;
+    background: #1dcf79;
+    color: #ffffff;
+    font-size: 0.75rem;
+    border-radius: 1rem;
+    padding: 0.2rem 0.6rem;
+  }
+
+  .container-button {
+    padding: 0 1rem;
+    margin: 10rem 0;
+  }
+
+  .btn {
+    width: 100%;
+    border: none;
+    border-radius: 0.5rem;
+    padding: 1rem;
+    font-size: 1rem;
+    font-weight: 700;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .btn-share {
+    background: #ebf8fe;
+    color: #00affe;
+  }
+
+  .btn-home {
+    background: #00affe;
+    color: #ffffff;
+  }
+}

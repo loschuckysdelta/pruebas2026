@@ -1,0 +1,81 @@
+<div class="voucher-surface" [style.aspect-ratio]="ratio()">
+   <div class="voucher-body">
+      <div class="container flex justify-content-center">
+
+         <div class="w-full">
+
+            <div class="title text-center">
+               Transferiste S/ <span style="display: contents" [innerHTML]="fields().MONTO"></span> a <span
+                  style="display: contents" [innerHTML]="fields().DESTINATARIO"></span>
+            </div>
+
+            <div class="mx-4">
+               <div class="flex justify-content-between line-height-2 mb-2">
+                  <span class="label">Cuenta cargo</span>
+                  <span class="value">Cuenta Ahorro Soles</span>
+               </div>
+               <div class="flex justify-content-between line-height-2 mb-2">
+                  <span class="label">CCI</span>
+                  <span class="value">05220582106057945631</span>
+               </div>
+               <div class="flex justify-content-between line-height-2 mb-2">
+                  <span class="label">Comisión</span>
+                  <span class="value">S/ 0.00</span>
+               </div>
+            </div>
+
+            <hr class="hr">
+
+            <div class="mx-4">
+               <div class="flex justify-content-between line-height-2 mb-2">
+                  <span class="label">Destinatario</span>
+                  <span class="value"><span style="display: contents" [innerHTML]="fields().DESTINATARIO"></span></span>
+               </div>
+               <span style="display: contents" [innerHTML]="fields().CELULAR_ROW"></span>
+               <div class="flex justify-content-between line-height-2 mb-2">
+                  <span class="label">Entidad</span>
+                  <span class="value"><span style="display: contents" [innerHTML]="fields().DESTINO"></span></span>
+               </div>
+               <div class="flex justify-content-between line-height-2 mb-2">
+                  <span class="label">CCI</span>
+                  <span class="value"><span style="display: contents" [innerHTML]="fields().CCI_DESTINO"></span></span>
+               </div>
+               <div class="flex justify-content-between line-height-2 mb-2">
+                  <span class="label">Tipo de moneda</span>
+                  <span class="value">Soles</span>
+               </div>
+            </div>
+
+            <hr class="hr">
+
+            <div class="mx-4">
+               <div class="flex justify-content-between line-height-2 mb-2">
+                  <span class="label">Fecha</span>
+                  <span class="value"><span style="display: contents" [innerHTML]="fields().FECHA"></span></span>
+               </div>
+               <div class="flex justify-content-between line-height-2 mb-2">
+                  <span class="label">Hora</span>
+                  <span class="value"><span style="display: contents" [innerHTML]="fields().HORA"></span></span>
+               </div>
+               <div class="flex justify-content-between line-height-2 mb-2">
+                  <span class="label">Tipo de transferencia</span>
+                  <span class="value">Inmediata</span>
+               </div>
+               <div class="flex justify-content-between line-height-2 mb-2">
+                  <span class="label">Nro. de operación</span>
+                  <span class="value"><span style="display: contents"
+                        [innerHTML]="fields().NRO_OPERACION"></span></span>
+               </div>
+            </div>
+
+         </div>
+
+      </div>
+   </div>
+   <app-voucher-image-exit [cover]="true" [areas]="[
+    { label: 'Cerrar voucher', x: 95, y: 9, width: 10, height: 6 },
+    { label: 'Volver a mis productos', x: 50, y: 91, width: 88, height: 6 },
+    { label: 'Compartir imagen', x: 50, y: 83, width: 90, height: 6, share: true },
+    { label: 'Compartir imagen desde el encabezado', x: 84.5, y: 9, width: 8, height: 6, share: true }
+  ]" />
+</div>

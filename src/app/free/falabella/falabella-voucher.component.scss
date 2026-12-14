@@ -1,0 +1,66 @@
+@font-face {
+  font-family: 'Voucher-falabella';
+  src: url('../utils/fonts/Nunito.woff2') format('woff2-variations');
+  font-weight: 400 700;
+}
+
+app-falabella-voucher {
+  display: block;
+
+  .voucher-surface {
+    position: relative;
+    isolation: isolate;
+    container-type: size;
+    overflow: hidden;
+  }
+  .voucher-body {
+    height: 100%;
+    overflow: auto;
+    position: relative;
+    color: #111;
+    zoom: var(--voucher-body-zoom, 1);
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  .voucher-body {
+    font-family: 'Voucher-falabella';
+    background: url('./resources/falabella.jpg') top center / cover no-repeat;
+    min-height: 100cqh;
+  }
+
+  .container {
+    min-height: 100cqh;
+  }
+
+  .label {
+    color: #5e6267;
+    font-size: 0.97rem;
+    margin-right: 1rem;
+  }
+
+  .value {
+    color: #333537;
+    font-weight: 600;
+    font-size: 0.97rem;
+    text-align: right;
+  }
+
+  .title {
+    margin: 14.8rem 1.5rem 2.95rem;
+    color: #347b23;
+    font-weight: 600;
+    font-size: 1.21rem;
+  }
+
+  .hr {
+    margin: 0.8rem 0;
+    border: none;
+    border-top: 1px solid #c3cdd8;
+    height: 0;
+  }
+}

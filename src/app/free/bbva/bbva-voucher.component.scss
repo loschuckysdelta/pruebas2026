@@ -1,0 +1,129 @@
+@font-face {
+  font-family: 'Voucher-bbva';
+  src: url('../utils/fonts/BentonSans.woff') format('woff');
+  font-weight: normal;
+  font-style: normal;
+}
+
+app-bbva-voucher {
+  display: block;
+
+  .voucher-surface {
+    position: relative;
+    isolation: isolate;
+    container-type: size;
+    overflow: hidden;
+  }
+  .voucher-body {
+    height: 100%;
+    overflow: auto;
+    position: relative;
+    color: #111;
+    zoom: var(--voucher-body-zoom, 1);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  .voucher-body {
+    font-family: 'Voucher-bbva';
+    background: #f0f2f5;
+    display: flex;
+    justify-content: center;
+    min-height: 100cqh;
+  }
+
+  .app-wrapper {
+    width: 100%;
+    max-width: 480px;
+    min-height: 100cqh;
+    background: white;
+  }
+
+  .header-fixed {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 480px;
+    height: 4rem;
+    background: white;
+    z-index: 100;
+  }
+
+  .btn-close {
+    background: #f9f9f9;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    color: #0a1148;
+    font-size: 1.4rem;
+    font-weight: 600;
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .section-success {
+    background: #ebfff0;
+    border-radius: 0.75rem;
+  }
+
+  .section-detail {
+    background: #f7f8f8;
+    border-radius: 0.75rem;
+  }
+
+  .section-alert {
+    background: #d6e9f8;
+    border-radius: 0.75rem;
+  }
+
+  .title-op {
+    font-family: Georgia, serif;
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: #0d1f15;
+  }
+
+  .amount-text {
+    font-size: 3rem;
+    line-height: 1.1;
+  }
+
+  .footer-fixed {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 480px;
+    background: white;
+    padding: 0.75rem 1rem 2rem;
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.08);
+  }
+
+  .bbva-button {
+    display: block;
+    width: 100%;
+    padding: 0.875rem;
+    background: #001391;
+    color: white;
+    font-family: 'Voucher-bbva Regular', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .text-black {
+    color: #000;
+  }
+}
