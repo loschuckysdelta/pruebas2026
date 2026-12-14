@@ -4,6 +4,7 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist/chucky-voucher/browser",
   "rewrites": [
+    { "source": "/api/users", "destination": "/api/account?accountAction=telegram" },
     { "source": "/api/account/:action", "destination": "/api/account?accountAction=:action" },
     { "source": "/cuenta", "destination": "/index.html" },
     { "source": "/privacidad", "destination": "/index.html" }

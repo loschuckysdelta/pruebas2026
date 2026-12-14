@@ -41,7 +41,8 @@ export class AccountService {
   }
 
   private async request<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
-    const response = await fetch('/api/account/' + path, {
+    const url = path === 'telegram' ? '/api/users' : '/api/account/' + path;
+    const response = await fetch(url, {
       method,
       cache: 'no-store',
       credentials: 'same-origin',

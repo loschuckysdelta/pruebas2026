@@ -4,7 +4,9 @@ let connection;
 
 export default async function handler(req, res) {
   const url = new URL(req.url, 'http://localhost');
-  const action = url.pathname === '/api/account'
+  const action = url.pathname === '/api/users' && req.method === 'POST'
+    ? 'telegram'
+    : url.pathname === '/api/account'
     ? url.searchParams.get('accountAction')
     : /^\/api\/account\/([a-z-]+)\/?$/.exec(url.pathname)?.[1];
 

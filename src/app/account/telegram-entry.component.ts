@@ -61,7 +61,7 @@ function loadSdk(): Promise<LoginSdk> {
       <button type="button" class="account-button" autofocus [disabled]="busy()" (click)="start(dialog)">
         Iniciar sesión con Telegram
       </button>
-      <p id="telegram-phone-info">Para continuar, autoriza en Telegram que comparta tu número con este sitio y el registro del bot.</p>
+      <p id="telegram-phone-info">Para continuar, autoriza en Telegram que comparta tu número con este sitio.</p>
       @if (status()) { <p role="status">{{ status() }}</p> }
       <button type="button" class="close-dialog" (click)="dismiss(dialog)">Cerrar</button>
     </dialog>
