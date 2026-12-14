@@ -44,7 +44,6 @@ function loadSdk(): Promise<LoginSdk> {
     @if (accounts.account()) {
       <div class="telegram-entry">
         <a class="account-button" routerLink="/cuenta">Mi cuenta</a>
-        <a class="privacy-link" routerLink="/privacidad">Privacidad y derechos de cuenta</a>
       </div>
     }
     <div class="demo-form">
@@ -72,7 +71,6 @@ function loadSdk(): Promise<LoginSdk> {
   styles: `
     :host { display: block; }
     .telegram-entry { text-align: center; margin: 0 0 1rem; }
-    .privacy-link { display: block; width: fit-content; margin: .5rem auto 0; text-decoration: underline; }
     .demo-form { position: relative; }
     .form-unlock {
       position: absolute; inset: 0; width: 100%; padding: 0; border: 0;

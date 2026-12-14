@@ -15,6 +15,7 @@ export class AccountComponent {
   protected readonly account = this.accounts.account;
   protected readonly busy = signal(false);
   protected readonly status = signal('');
+  protected readonly requestKind = signal('privacy');
 
   protected async updateTheme(event: Event): Promise<void> {
     const select = event.target as HTMLSelectElement;
@@ -24,6 +25,16 @@ export class AccountComponent {
 
   protected logout(): Promise<void> {
     return this.perform(() => this.accounts.logout());
+  }
+
+  protected async submitRequest(event: SubmitEvent, kind: string, details: string): Promise<void> {
+    event.preventDefault();
+    if (this.busy()) return;
+    if (kind === 'closure') {
+      await this.perform(() => this.accounts.requestDeletion(), 'Solicitud registrada para su revisión.');
+    } else if ((kind === 'privacy' || kind === 'correction') && details.trim()) {
+      await this.perform(() => this.accounts.requestPrivacy(kind, details.trim()), 'Solicitud registrada para su revisión.');
+    }
   }
 
   private async perform(action: () => Promise<void>, success = ''): Promise<void> {

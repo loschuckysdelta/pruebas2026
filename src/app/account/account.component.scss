@@ -33,3 +33,9 @@ p[role="status"]:empty { margin: 0; }
 @media (max-width: 42rem) {
   .account > .panels { grid-template-columns: 1fr; }
 }
+
+.account-help { margin-top: 1rem; }
+.account-help summary { cursor: pointer; color: var(--text-muted); font-size: .9rem; }
+.account-help form { display: grid; gap: .75rem; margin-top: 1rem; max-width: 36rem; }
+.account-help textarea { display: block; width: 100%; box-sizing: border-box; margin-top: .4rem; padding: .55rem; font: inherit; color: inherit; background: var(--bg-primary); border: 1px solid var(--border-medium); border-radius: .35rem; resize: vertical; }
+.account-help button { justify-self: start; }
