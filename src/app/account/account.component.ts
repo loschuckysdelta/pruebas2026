@@ -30,9 +30,8 @@ export class AccountComponent {
     return this.perform(() => this.accounts.logout());
   }
 
-  protected deleteAccount(dialog: HTMLDialogElement): Promise<void> {
-    dialog.close();
-    return this.perform(() => this.accounts.deleteAccount());
+  protected requestDeletion(): Promise<void> {
+    return this.perform(() => this.accounts.requestDeletion(), 'Solicitud enviada a administración.');
   }
 
   private async perform(action: () => Promise<void>, success = ''): Promise<void> {

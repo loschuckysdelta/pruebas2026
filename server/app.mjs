@@ -57,6 +57,8 @@ function requestOrigin(req, secure) {
 }
 
 export async function createApp({ db, secure = false, webRoot, keys = telegramKeys }) {
+  const adminIds = new Set((process.env.ACCOUNT_ADMIN_TELEGRAM_IDS ?? '').split(',').map(id => id.trim())
+    .filter(id => /^[1-9]\d{0,19}$/.test(id)));
   const app = express();
   app.disable('x-powered-by');
   app.use((req, res, next) => {
@@ -162,13 +164,14 @@ export async function createApp({ db, secure = false, webRoot, keys = telegramKe
         sessions: { $each: [session], $sort: { expiresAt: -1 }, $slice: 20 },
       },
     };
+    const activeAccount = { telegramId, deactivatedAt: { $exists: false } };
     let user;
     try {
-      user = await users.findOneAndUpdate({ telegramId }, update, { upsert: true, returnDocument: 'after' });
+      user = await users.findOneAndUpdate(activeAccount, update, { upsert: true, returnDocument: 'after' });
     } catch (error) {
       if (error.code !== 11000) throw error;
-      user = await users.findOneAndUpdate({ telegramId }, update, { returnDocument: 'after' });
-      if (!user) return res.sendStatus(409);
+      user = await users.findOneAndUpdate(activeAccount, update, { returnDocument: 'after' });
+      if (!user) return res.status(403).json({ error: 'Esta cuenta no está disponible.' });
     }
     res.clearCookie(challengeCookie, cookieOptions);
     res.cookie(sessionCookie, sessionToken, { ...cookieOptions, maxAge: sessionLifetime });
@@ -180,7 +183,7 @@ export async function createApp({ db, secure = false, webRoot, keys = telegramKe
     if (!token) return res.sendStatus(401);
     const hash = digest(token);
     const selector = { hash, expiresAt: { $gt: new Date() } };
-    const user = await users.findOne({ sessions: { $elemMatch: selector } });
+    const user = await users.findOne({ deactivatedAt: { $exists: false }, sessions: { $elemMatch: selector } });
     if (!user) return res.sendStatus(401);
     res.locals.account = user;
     res.locals.session = user.sessions.find(session => session.hash === hash);
@@ -212,12 +215,44 @@ export async function createApp({ db, secure = false, webRoot, keys = telegramKe
     res.sendStatus(204);
   });
 
-  api.delete('/me', async (req, res) => {
-    if (req.body?.confirm !== true) return res.sendStatus(400);
-    const { deletedCount } = await users.deleteOne(res.locals.owner);
-    if (!deletedCount) return res.sendStatus(401);
-    res.clearCookie(sessionCookie, cookieOptions);
-    res.sendStatus(204);
+  function requireAdmin(req, res, next) {
+    if (!adminIds.has(res.locals.account.telegramId)) return res.sendStatus(403);
+    next();
+  }
+
+  api.delete('/me', (req, res) => res.sendStatus(403));
+
+  const pendingDeletion = {
+    deletionRequestedAt: { $exists: true },
+    deactivatedAt: { $exists: false },
+  };
+
+  api.post('/deletion-requests', async (req, res) => {
+    const { matchedCount } = await users.updateOne(
+      res.locals.owner, { $min: { deletionRequestedAt: new Date() } },
+    );
+    res.sendStatus(matchedCount ? 204 : 401);
+  });
+
+  api.get('/deletion-requests', requireAdmin, async (req, res) => {
+    const requests = await users.find(pendingDeletion, {
+      projection: { _id: 0, telegramId: 1, deletionRequestedAt: 1 },
+    }).sort({ deletionRequestedAt: 1 }).toArray();
+    res.json(requests);
+  });
+
+  api.delete('/deletion-requests', requireAdmin, async (req, res) => {
+    const { telegramId, confirm } = req.body ?? {};
+    if (typeof telegramId !== 'string' || !/^[1-9]\d{0,19}$/.test(telegramId) || confirm !== true) {
+      return res.sendStatus(400);
+    }
+    if (telegramId === res.locals.account.telegramId) return res.sendStatus(403);
+
+    const { matchedCount } = await users.updateOne(
+      { telegramId, ...pendingDeletion },
+      { $set: { deactivatedAt: new Date(), deactivatedBy: res.locals.account.telegramId, sessions: [] } },
+    );
+    res.sendStatus(matchedCount ? 204 : 404);
   });
 
   app.use('/api', (req, res) => res.sendStatus(404));

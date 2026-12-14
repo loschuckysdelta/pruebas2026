@@ -88,9 +88,8 @@ export class AccountService {
     this.setAccount(null);
   }
 
-  async deleteAccount(): Promise<void> {
-    await this.request('me', 'DELETE', { confirm: true });
-    this.setAccount(null);
+  async requestDeletion(): Promise<void> {
+    await this.request('deletion-requests', 'POST', {});
   }
 }
 

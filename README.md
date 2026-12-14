@@ -51,4 +51,26 @@ resúmenes criptográficos y los ID tokens de Telegram no se guardan.
 El inicio de sesión pide el perfil. El usuario puede activar la solicitud
 opcional del teléfono, cuyo valor solo se guarda si Telegram lo entrega en
 el token firmado. Un nuevo acceso sin teléfono autorizado lo elimina del
-perfil local. El usuario también puede eliminarlo desde Privacidad.
+perfil local. El usuario también puede quitarlo desde Mi perfil.
+
+## Solicitudes de cierre de cuenta
+
+En «Mi cuenta», el formulario de contacto registra una solicitud para que
+administración la revise. Los envíos repetidos conservan la fecha original.
+
+Configura `ACCOUNT_ADMIN_TELEGRAM_IDS` en el servidor o en Vercel con los IDs
+numéricos de Telegram de los administradores, separados por comas. Con la
+variable vacía, ningún usuario tiene permisos administrativos. Las operaciones
+administrativas requieren una sesión de Telegram válida de uno de esos IDs.
+
+- `GET /api/account/deletion-requests` lista las solicitudes pendientes.
+- `DELETE /api/account/deletion-requests` aprueba una solicitud pendiente.
+  Envía JSON con `telegramId` como cadena y `confirm: true`. La solicitud
+  debe incluir el origen del sitio y la cookie de sesión de administrador.
+- `DELETE /api/account/me` rechaza el borrado directo, incluso con una sesión válida.
+
+La aprobación desactiva la cuenta, revoca sus sesiones e impide volver a
+iniciar sesión con su ID de Telegram. Conserva el perfil, los accesos
+existentes y los datos de tramitación. Administración debe revisar qué
+registros debe conservar y aplicar los plazos de conservación y supresión
+que correspondan. La aplicación no ejecuta una purga automática.
