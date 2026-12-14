@@ -1,6 +1,6 @@
 import { once } from 'node:events';
 import { fileURLToPath } from 'node:url';
-import { connectApp } from './mongo.mjs';
+import { connectApp, mongoStartupFailure } from './mongo.mjs';
 
 const port = Number(process.env.PORT ?? 3000);
 let mongo;
@@ -19,6 +19,11 @@ try {
   }
 } catch (error) {
   await mongo?.close();
-  console.error('No se pudo iniciar el servidor.', error.code ?? error.name);
+  if (mongo) {
+    console.error('No se pudo escuchar en el puerto configurado.', error.code ?? error.name);
+  } else {
+    const failure = mongoStartupFailure(error);
+    console.error(failure.message, failure.code);
+  }
   process.exitCode = 1;
 }

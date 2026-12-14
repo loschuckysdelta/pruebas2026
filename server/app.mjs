@@ -110,7 +110,10 @@ export async function createApp({ db, secure = false, webRoot, keys = telegramKe
   api.post('/telegram', async (req, res) => {
     const binding = cookie(req, challengeCookie);
     const token = req.body?.idToken;
-    if (!binding || typeof token !== 'string') return res.sendStatus(401);
+    const rejectLogin = () => res.status(401).json({
+      error: 'No se pudo validar la autorización de Telegram. Vuelve a iniciar sesión.',
+    });
+    if (!binding || typeof token !== 'string') return rejectLogin();
 
     let claims;
     try {
@@ -126,13 +129,13 @@ export async function createApp({ db, secure = false, webRoot, keys = telegramKe
       if (error instanceof errors.JWKSNoMatchingKey || error instanceof errors.JWTExpired
         || error instanceof errors.JWTClaimValidationFailed || error instanceof errors.JOSEAlgNotAllowed
         || error instanceof errors.JWSInvalid || error instanceof errors.JWTInvalid
-        || error instanceof errors.JWSSignatureVerificationFailed) return res.sendStatus(401);
+        || error instanceof errors.JWSSignatureVerificationFailed) return rejectLogin();
       throw error;
     }
 
     const telegramId = Number.isSafeInteger(claims.id) ? String(claims.id) : claims.id;
     if (typeof telegramId !== 'string' || !/^[1-9]\d{0,19}$/.test(telegramId) || !validToken(claims.nonce)) {
-      return res.sendStatus(401);
+      return rejectLogin();
     }
     const now = new Date();
     const challenge = await challenges.findOneAndDelete({
@@ -140,7 +143,7 @@ export async function createApp({ db, secure = false, webRoot, keys = telegramKe
       bindingHash: digest(binding),
       expiresAt: { $gt: now },
     });
-    if (!challenge) return res.sendStatus(401);
+    if (!challenge) return rejectLogin();
 
     const previousToken = cookie(req, sessionCookie);
     if (previousToken) {
@@ -231,8 +234,13 @@ export async function createApp({ db, secure = false, webRoot, keys = telegramKe
     if (error.type === 'entity.parse.failed' || error.type === 'entity.too.large') {
       return res.status(error.status).json({ error: 'Solicitud no válida.' });
     }
-    console.error('Error de servidor', error.name);
-    res.status(503).json({ error: 'Servicio temporalmente no disponible.' });
+    console.error('Error de cuenta', { route: req.path, type: error.name });
+    const completingLogin = req.method === 'POST' && req.path === '/api/account/telegram';
+    res.status(503).json({
+      error: completingLogin
+        ? 'No se pudo verificar o guardar el acceso con Telegram. Inténtalo de nuevo.'
+        : 'El servicio de cuentas no está disponible en este momento.',
+    });
   });
   return app;
 }

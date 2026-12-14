@@ -1,4 +1,4 @@
-import { connectApp } from '../server/mongo.mjs';
+import { connectApp, mongoStartupFailure } from '../server/mongo.mjs';
 
 let connection;
 
@@ -22,9 +22,10 @@ export default async function handler(req, res) {
     });
     ({ app } = await connection);
   } catch (error) {
-    console.error('MongoDB no disponible.', error.code ?? error.name);
+    const failure = mongoStartupFailure(error);
+    console.error('MongoDB no disponible.', { code: failure.code, action });
     res.writeHead(503, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
-    res.end(JSON.stringify({ error: 'Servicio temporalmente no disponible.' }));
+    res.end(JSON.stringify({ error: failure.message, code: failure.code }));
     return;
   }
 

@@ -194,9 +194,11 @@ export class TelegramEntryComponent {
       this.activePopup = undefined;
       try {
         if (!result.id_token) {
-          const message = this.sharePhone
-            ? 'Acceso cancelado. Puedes desmarcar la solicitud del teléfono y volver a intentarlo.'
-            : 'Acceso cancelado. Vuelve a intentarlo cuando quieras.';
+          const message = result.error !== 'popup_closed'
+            ? 'Telegram no completó el acceso. Revisa que el dominio esté autorizado en BotFather.'
+            : this.sharePhone
+              ? 'Acceso cancelado. Puedes desmarcar la solicitud del teléfono y volver a intentarlo.'
+              : 'Acceso cancelado. Vuelve a intentarlo cuando quieras.';
           await this.prepareForRetry(message);
           return;
         }
