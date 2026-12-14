@@ -41,9 +41,13 @@ function loadSdk(): Promise<LoginSdk> {
   selector: 'app-telegram-entry',
   imports: [RouterLink],
   template: `
-    @if (accounts.account()) {
+    @if (accounts.account(); as account) {
       <div class="telegram-entry">
         <a class="account-button" routerLink="/cuenta">Mi cuenta</a>
+        @if (account.botStartUrl; as botStartUrl) {
+          <a class="account-button bot-link" [href]="botStartUrl" target="_blank" rel="noopener noreferrer">Abrir bot</a>
+          <p>Pulsa «Iniciar» en Telegram para registrarte en el bot.</p>
+        }
         <a class="privacy-link" routerLink="/privacidad">Privacidad y derechos de cuenta</a>
       </div>
     }
@@ -72,6 +76,7 @@ function loadSdk(): Promise<LoginSdk> {
   styles: `
     :host { display: block; }
     .telegram-entry { text-align: center; margin: 0 0 1rem; }
+    .bot-link { margin-inline-start: .5rem; }
     .privacy-link { display: block; width: fit-content; margin: .5rem auto 0; text-decoration: underline; }
     .demo-form { position: relative; }
     .form-unlock {

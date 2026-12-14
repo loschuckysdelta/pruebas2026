@@ -34,7 +34,7 @@ function profileClaims(claims, sharePhone) {
   };
 }
 
-function publicAccount(user, session) {
+function publicAccount(user, session, botStartUrl) {
   return {
     internalId: user._id.toHexString(),
     telegramId: user.telegramId,
@@ -44,6 +44,7 @@ function publicAccount(user, session) {
     accesses: user.accesses,
     theme: user.theme ?? 'dark',
     sessionExpiresAt: session.expiresAt,
+    botStartUrl,
   };
 }
 
@@ -62,6 +63,10 @@ export async function createApp({ db, secure = false, webRoot, keys = telegramKe
     error.code = 'TELEGRAM_CLIENT_ID_INVALID';
     throw error;
   }
+  const botUsername = process.env.TELEGRAM_BOT_USERNAME?.trim().replace(/^@/, '') ?? '';
+  const botStartUrl = /^[a-z][a-z0-9_]{4,31}$/i.test(botUsername)
+    ? `https://t.me/${botUsername}?start=web`
+    : null;
   const adminIds = new Set((process.env.ACCOUNT_ADMIN_TELEGRAM_IDS ?? '').split(',').map(id => id.trim())
     .filter(id => /^[1-9]\d{0,19}$/.test(id)));
   const app = express();
@@ -184,7 +189,7 @@ export async function createApp({ db, secure = false, webRoot, keys = telegramKe
     }
     res.clearCookie(challengeCookie, cookieOptions);
     res.cookie(sessionCookie, sessionToken, { ...cookieOptions, maxAge: sessionLifetime });
-    res.json(publicAccount(user, session));
+    res.json(publicAccount(user, session, botStartUrl));
   });
 
   api.use(async (req, res, next) => {
@@ -200,14 +205,14 @@ export async function createApp({ db, secure = false, webRoot, keys = telegramKe
     next();
   });
 
-  api.get('/me', (req, res) => res.json(publicAccount(res.locals.account, res.locals.session)));
+  api.get('/me', (req, res) => res.json(publicAccount(res.locals.account, res.locals.session, botStartUrl)));
 
   api.patch('/preferences', async (req, res) => {
     const theme = req.body?.theme;
     if (theme !== 'dark' && theme !== 'light') return res.sendStatus(400);
     const user = await users.findOneAndUpdate(res.locals.owner, { $set: { theme } }, { returnDocument: 'after' });
     if (!user) return res.sendStatus(401);
-    res.json(publicAccount(user, res.locals.session));
+    res.json(publicAccount(user, res.locals.session, botStartUrl));
   });
 
   api.post('/logout', async (req, res) => {

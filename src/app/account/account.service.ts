@@ -16,6 +16,7 @@ export interface Account {
   accesses: string[];
   theme: 'light' | 'dark';
   sessionExpiresAt: string;
+  botStartUrl: string | null;
 }
 
 export interface TelegramChallenge {
