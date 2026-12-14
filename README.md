@@ -51,10 +51,10 @@ Se guardan hasta 100 fechas de acceso y 20 sesiones por cuenta. Una sesión
 vence a los siete días. Los identificadores de sesión se almacenan como
 resúmenes criptográficos y los ID tokens de Telegram no se guardan.
 
-El inicio de sesión pide el perfil. El usuario puede activar la solicitud
-opcional del teléfono, cuyo valor solo se guarda si Telegram lo entrega en
-el token firmado. Un nuevo acceso sin teléfono autorizado lo elimina del
-perfil local.
+El inicio de sesión solicita el perfil y el permiso para compartir el teléfono.
+Se completa únicamente si Telegram entrega un número válido en el token
+firmado. Si falta el teléfono, el servidor rechaza el nuevo acceso antes de
+guardar la cuenta o revocar sesiones existentes.
 
 Tras iniciar sesión, la web abre Telegram en la misma pestaña con el parámetro
 `start=web`. El usuario pulsa

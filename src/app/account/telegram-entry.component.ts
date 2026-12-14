@@ -55,16 +55,13 @@ function loadSdk(): Promise<LoginSdk> {
       }
     </div>
 
-    <dialog #dialog aria-labelledby="telegram-title" (cancel)="cancelDialog($event)">
+    <dialog #dialog aria-labelledby="telegram-title" aria-describedby="telegram-phone-info" (cancel)="cancelDialog($event)">
       <img src="/logo.png" alt="Los Chuckys" width="86" />
       <h2 id="telegram-title">Inicia sesión para continuar</h2>
       <button type="button" class="account-button" autofocus [disabled]="busy()" (click)="start(dialog)">
         Iniciar sesión con Telegram
       </button>
-      <label>
-        <input type="checkbox" [checked]="sharePhone" [disabled]="busy()" (change)="changePhone($event)" />
-        Autorizar que Telegram comparta mi teléfono con este sitio y el registro del bot (opcional)
-      </label>
+      <p id="telegram-phone-info">Para continuar, autoriza en Telegram que comparta tu número con este sitio y el registro del bot.</p>
       @if (status()) { <p role="status">{{ status() }}</p> }
       <button type="button" class="close-dialog" (click)="dismiss(dialog)">Cerrar</button>
     </dialog>
@@ -86,8 +83,6 @@ function loadSdk(): Promise<LoginSdk> {
     }
     dialog::backdrop { background: rgb(0 0 0 / .6); }
     h2 { margin: .5rem 0 1rem; font-size: 1.3rem; }
-    label { display: flex; align-items: start; gap: .35rem; margin: .85rem 0; font-size: .85rem; color: var(--text-muted); }
-    input { margin-block-start: .15rem; }
     p { font-size: .85rem; margin: .65rem 0; }
     .close-dialog { padding: .45rem .75rem; border: 0; background: transparent; color: inherit; text-decoration: underline; }
   `,
@@ -100,7 +95,6 @@ export class TelegramEntryComponent {
   private readonly sessionCheck = this.accounts.refresh().catch(() => null);
   private activePopup?: LoginSdk;
   private signingIn = false;
-  protected sharePhone = false;
   private prepared?: { challenge: TelegramChallenge; expiresAt: number; login: LoginSdk };
   private attempt = 0;
   private popupTimer?: number;
@@ -150,14 +144,8 @@ export class TelegramEntryComponent {
   }
 
   private async prepare(): Promise<void> {
-    const [challenge, login] = await Promise.all([this.accounts.challenge(this.sharePhone), loadSdk()]);
+    const [challenge, login] = await Promise.all([this.accounts.challenge(), loadSdk()]);
     this.prepared = { challenge, login, expiresAt: Date.now() + challenge.expiresIn - 10_000 };
-  }
-
-  protected changePhone(event: Event): void {
-    this.sharePhone = (event.target as HTMLInputElement).checked;
-    this.prepared = undefined;
-    void this.prepareForRetry();
   }
 
   private async prepareForRetry(message = ''): Promise<void> {
@@ -198,9 +186,7 @@ export class TelegramEntryComponent {
         if (!result.id_token) {
           const message = result.error !== 'popup_closed'
             ? 'Telegram no completó el acceso. Revisa que el dominio esté autorizado en BotFather.'
-            : this.sharePhone
-              ? 'Acceso cancelado. Puedes desmarcar la solicitud del teléfono y volver a intentarlo.'
-              : 'Acceso cancelado. Vuelve a intentarlo cuando quieras.';
+            : 'Acceso cancelado. Para continuar, vuelve a intentarlo y autoriza el teléfono en Telegram.';
           await this.prepareForRetry(message);
           return;
         }
@@ -226,7 +212,7 @@ export class TelegramEntryComponent {
     try {
       prepared.login.auth({
         client_id: prepared.challenge.clientId,
-        scope: this.sharePhone ? ['profile', 'phone'] : ['profile'],
+        scope: ['profile', 'phone'],
         nonce: prepared.challenge.nonce,
         lang: 'es',
       }, result => { void finish(result); });

@@ -68,8 +68,8 @@ export class AccountService {
     }
   }
 
-  challenge(sharePhone: boolean): Promise<TelegramChallenge> {
-    return this.request('challenge', 'POST', { sharePhone });
+  challenge(): Promise<TelegramChallenge> {
+    return this.request('challenge', 'POST', { sharePhone: true });
   }
 
   async login(idToken: string): Promise<void> {

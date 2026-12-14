@@ -136,7 +136,9 @@ export async function createApp({ db, secure = false, webRoot, keys = telegramKe
   api.use(express.json({ limit: '12kb' }));
 
   api.post('/challenge', async (req, res) => {
-    if (typeof req.body?.sharePhone !== 'boolean') return res.sendStatus(400);
+    if (req.body?.sharePhone !== true) {
+      return res.status(400).json({ error: 'Debes solicitar el permiso de teléfono para iniciar sesión.' });
+    }
     const previous = cookie(req, challengeCookie);
     const binding = randomToken();
     const nonce = randomToken();
@@ -188,6 +190,10 @@ export async function createApp({ db, secure = false, webRoot, keys = telegramKe
       expiresAt: { $gt: now },
     });
     if (!challenge) return rejectLogin();
+    const profile = profileClaims(claims, challenge.sharePhone);
+    if (!profile.phone) {
+      return res.status(422).json({ error: 'Telegram no compartió un número válido. Autoriza el teléfono y vuelve a intentarlo.' });
+    }
 
     const previousToken = cookie(req, sessionCookie);
     if (previousToken) {
@@ -196,7 +202,6 @@ export async function createApp({ db, secure = false, webRoot, keys = telegramKe
     }
     const sessionToken = randomToken();
     const session = { hash: digest(sessionToken), expiresAt: new Date(+now + sessionLifetime) };
-    const profile = profileClaims(claims, challenge.sharePhone);
     const update = {
       $setOnInsert: { registeredAt: now, theme: 'dark' },
       $set: { profile },
