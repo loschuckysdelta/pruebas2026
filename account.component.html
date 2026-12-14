@@ -44,26 +44,6 @@
         </section>
       </div>
     </div>
-    <details class="account-help">
-      <summary>Solicitudes sobre mis datos y mi cuenta</summary>
-      <form (submit)="submitRequest($event, kind.value, details.value)">
-        <label for="request-kind">Tipo de solicitud</label>
-        <select id="request-kind" #kind (change)="requestKind.set(kind.value)" [disabled]="busy()">
-          <option value="privacy">Consulta de privacidad</option>
-          <option value="correction">Rectificación de datos</option>
-          <option value="closure">Cierre de cuenta</option>
-        </select>
-        @if (requestKind() === 'closure') {
-          <p>Tu cuenta seguirá activa mientras se revisa la solicitud.</p>
-        }
-        <div [hidden]="requestKind() === 'closure'">
-          <label for="request-details">Descripción</label>
-          <textarea id="request-details" #details rows="4" maxlength="1000"
-            [required]="requestKind() !== 'closure'" [disabled]="busy() || requestKind() === 'closure'"></textarea>
-        </div>
-        <button class="account-button" type="submit" [disabled]="busy()">Registrar solicitud</button>
-      </form>
-    </details>
     <p role="status">{{ status() }}</p>
   }
 </main>
