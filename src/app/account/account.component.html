@@ -4,8 +4,20 @@
     <a routerLink="/">Volver al inicio</a>
   </header>
 
-  <h1>Mi cuenta</h1>
   @if (account(); as user) {
+    <div class="account-heading">
+      <h1>Mi cuenta</h1>
+      <details #accountOptions class="account-options"
+        (keydown.escape)="accountOptions.open = false; optionsSummary.focus()">
+        <summary #optionsSummary aria-label="Más opciones de la cuenta">
+          <span aria-hidden="true">⋯</span>
+        </summary>
+        <button class="account-button" type="button" [disabled]="busy()"
+          (click)="accountOptions.open = false; optionsSummary.focus(); dataSettings.showModal()">
+          Opciones de privacidad
+        </button>
+      </details>
+    </div>
     <div class="panels">
       <section aria-labelledby="profile-title">
         <h2 id="profile-title">Mi perfil</h2>
@@ -44,9 +56,6 @@
         </section>
       </div>
     </div>
-    <button class="account-button manage-data" type="button" [disabled]="busy()" (click)="dataSettings.showModal()">
-      Gestionar mis datos
-    </button>
     <dialog #dataSettings aria-labelledby="data-settings-title">
       <h2 id="data-settings-title">Gestionar mis datos</h2>
       <form method="dialog" class="dialog-actions">
@@ -69,5 +78,7 @@
       </form>
     </dialog>
     <p role="status">{{ status() }}</p>
+  } @else {
+    <h1>Mi cuenta</h1>
   }
 </main>

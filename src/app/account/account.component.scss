@@ -5,6 +5,30 @@
 header { display: flex; align-items: center; justify-content: space-between; }
 header a:last-child { text-decoration: underline; }
 h1 { font-size: clamp(1.75rem, 5vw, 2.5rem); }
+.account-heading { display: flex; align-items: center; justify-content: space-between; }
+.account-options { position: relative; }
+.account-options summary {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--border-medium);
+  border-radius: .5rem;
+  background: var(--bg-surface);
+  cursor: pointer;
+  list-style: none;
+  font-size: 1.5rem;
+}
+.account-options summary::-webkit-details-marker { display: none; }
+.account-options summary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.account-options button {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: calc(100% + .25rem);
+  inset-inline-end: 0;
+  margin: 0;
+  white-space: nowrap;
+}
 h2 { margin: 0 0 .85rem; font-size: 1.15rem; }
 .panels { display: grid; gap: 1rem; align-content: start; }
 .account > .panels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -29,7 +53,7 @@ select {
   margin-top: .4rem;
 }
 p { line-height: 1.5; }
-.manage-data { margin-top: 1rem; }
+p[role="status"]:empty { margin: 0; }
 dialog { max-width: min(28rem, 100% - 2rem); }
 dialog::backdrop { background: rgb(0 0 0 / .55); }
 .danger { background: #a82149; }
