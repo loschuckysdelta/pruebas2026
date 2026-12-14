@@ -5,7 +5,8 @@
   "outputDirectory": "dist/chucky-voucher/browser",
   "rewrites": [
     { "source": "/api/account/:action", "destination": "/api/account?accountAction=:action" },
-    { "source": "/cuenta", "destination": "/index.html" }
+    { "source": "/cuenta", "destination": "/index.html" },
+    { "source": "/privacidad", "destination": "/index.html" }
   ],
   "headers": [
     {

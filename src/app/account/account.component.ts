@@ -22,16 +22,8 @@ export class AccountComponent {
     select.value = this.account()?.theme ?? 'dark';
   }
 
-  protected removePhone(): Promise<void> {
-    return this.perform(() => this.accounts.removePhone(), 'Teléfono eliminado.');
-  }
-
   protected logout(): Promise<void> {
     return this.perform(() => this.accounts.logout());
-  }
-
-  protected requestDeletion(): Promise<void> {
-    return this.perform(() => this.accounts.requestDeletion(), 'Solicitud enviada a administración.');
   }
 
   private async perform(action: () => Promise<void>, success = ''): Promise<void> {

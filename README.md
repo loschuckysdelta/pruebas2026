@@ -51,18 +51,26 @@ resúmenes criptográficos y los ID tokens de Telegram no se guardan.
 El inicio de sesión pide el perfil. El usuario puede activar la solicitud
 opcional del teléfono, cuyo valor solo se guarda si Telegram lo entrega en
 el token firmado. Un nuevo acceso sin teléfono autorizado lo elimina del
-perfil local. El usuario también puede quitarlo desde Mi perfil.
+perfil local.
 
-## Solicitudes de cierre de cuenta
+## Privacidad y derechos de cuenta
 
-En «Mi cuenta», el formulario de contacto registra una solicitud para que
-administración la revise. Los envíos repetidos conservan la fecha original.
+Tras iniciar sesión, el enlace «Privacidad y derechos de cuenta» de la página
+principal abre `/privacidad`. Allí se pueden enviar consultas de privacidad,
+solicitudes de rectificación y solicitudes de cierre. Los envíos repetidos de
+cierre conservan la fecha original. Las solicitudes de privacidad y rectificación
+se registran en `accountPrivacyRequests`, con una pendiente por tipo y cuenta.
 
 Configura `ACCOUNT_ADMIN_TELEGRAM_IDS` en el servidor o en Vercel con los IDs
 numéricos de Telegram de los administradores, separados por comas. Con la
 variable vacía, ningún usuario tiene permisos administrativos. Las operaciones
 administrativas requieren una sesión de Telegram válida de uno de esos IDs.
 
+- `GET /api/account/privacy-requests` lista hasta 100 solicitudes pendientes de
+  privacidad y rectificación, empezando por la más antigua.
+- `PATCH /api/account/privacy-requests` marca una solicitud como tramitada. Envía
+  el `telegramId`, `kind` y `requestedAt` devueltos por la lista después de
+  gestionar la solicitud y responder al titular. Se conserva el registro.
 - `GET /api/account/deletion-requests` lista las solicitudes pendientes.
 - `DELETE /api/account/deletion-requests` aprueba una solicitud pendiente.
   Envía JSON con `telegramId` como cadena y `confirm: true`. La solicitud

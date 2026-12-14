@@ -18,6 +18,11 @@ bootstrapApplication(App, {
       loadComponent: () => import('./app/free/free.component').then(({ FreeComponent }) => FreeComponent),
     },
     {
+      path: 'privacidad',
+      canActivate: [accountGuard],
+      loadComponent: () => import('./app/account/privacy.component').then(({ PrivacyComponent }) => PrivacyComponent),
+    },
+    {
       path: 'cuenta',
       canActivate: [accountGuard],
       loadComponent: () => import('./app/account/account.component').then(({ AccountComponent }) => AccountComponent),

@@ -24,10 +24,6 @@
           <dt>Fecha de registro</dt><dd>{{ user.registeredAt | date:'short' }}</dd>
           <dt>Último acceso</dt><dd>{{ user.lastLoginAt | date:'short' }}</dd>
         </dl>
-        @if (user.phone) {
-          <button class="account-button phone-action" type="button" [disabled]="busy()"
-            (click)="removePhone()">Quitar número de teléfono</button>
-        }
       </section>
 
       <div class="panels">
@@ -48,13 +44,6 @@
         </section>
       </div>
     </div>
-    <section class="account-contact" aria-labelledby="contact-title">
-      <h2 id="contact-title">Contacto con administración</h2>
-      <p>Si quieres solicitar el cierre de tu cuenta, envía una solicitud para que administración la revise.</p>
-      <button class="account-button" type="button" [disabled]="busy()" (click)="requestDeletion()">
-        Enviar solicitud a administración
-      </button>
-    </section>
     <p role="status">{{ status() }}</p>
   }
 </main>

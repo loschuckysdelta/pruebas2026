@@ -79,13 +79,13 @@ export class AccountService {
     this.setAccount(await this.request<Account>('preferences', 'PATCH', { theme }));
   }
 
-  async removePhone(): Promise<void> {
-    this.setAccount(await this.request<Account>('phone', 'DELETE', {}));
-  }
-
   async logout(): Promise<void> {
     await this.request('logout', 'POST', {});
     this.setAccount(null);
+  }
+
+  async requestPrivacy(kind: 'privacy' | 'correction', details: string): Promise<void> {
+    await this.request('privacy-requests', 'POST', { kind, details });
   }
 
   async requestDeletion(): Promise<void> {

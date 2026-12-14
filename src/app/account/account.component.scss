@@ -30,7 +30,6 @@ select {
 }
 p { line-height: 1.5; }
 p[role="status"]:empty { margin: 0; }
-.account-contact, .phone-action { margin-top: 1rem; }
 @media (max-width: 42rem) {
   .account > .panels { grid-template-columns: 1fr; }
 }

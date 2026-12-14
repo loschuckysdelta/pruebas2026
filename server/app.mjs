@@ -75,10 +75,14 @@ export async function createApp({ db, secure = false, webRoot, keys = telegramKe
   const cookieOptions = { secure, httpOnly: true, sameSite: 'strict', path: '/' };
   const users = db.collection('telegramUsers');
   const challenges = db.collection('telegramChallenges');
+  const privacyRequests = db.collection('accountPrivacyRequests');
   await Promise.all([
     users.createIndex({ telegramId: 1 }, { unique: true }),
     users.createIndex({ 'sessions.hash': 1 }),
     challenges.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
+    privacyRequests.createIndex({ telegramId: 1, kind: 1 }, {
+      unique: true, partialFilterExpression: { pending: true },
+    }),
   ]);
 
   const api = express.Router();
@@ -201,14 +205,6 @@ export async function createApp({ db, secure = false, webRoot, keys = telegramKe
     res.json(publicAccount(user, res.locals.session));
   });
 
-  api.delete('/phone', async (req, res) => {
-    const user = await users.findOneAndUpdate(
-      res.locals.owner, { $set: { 'profile.phone': null } }, { returnDocument: 'after' },
-    );
-    if (!user) return res.sendStatus(401);
-    res.json(publicAccount(user, res.locals.session));
-  });
-
   api.post('/logout', async (req, res) => {
     await users.updateOne(res.locals.owner, { $pull: { sessions: { hash: res.locals.session.hash } } });
     res.clearCookie(sessionCookie, cookieOptions);
@@ -232,6 +228,43 @@ export async function createApp({ db, secure = false, webRoot, keys = telegramKe
       res.locals.owner, { $min: { deletionRequestedAt: new Date() } },
     );
     res.sendStatus(matchedCount ? 204 : 401);
+  });
+
+  api.post('/privacy-requests', async (req, res) => {
+    const { kind, details } = req.body ?? {};
+    const description = typeof details === 'string' ? details.trim() : '';
+    if ((kind !== 'privacy' && kind !== 'correction') || !description || description.length > 1000) {
+      return res.status(400).json({ error: 'Indica el tipo de solicitud y describe el motivo en hasta 1000 caracteres.' });
+    }
+    try {
+      await privacyRequests.insertOne({
+        telegramId: res.locals.account.telegramId, kind, details: description, pending: true, requestedAt: new Date(),
+      });
+    } catch (error) {
+      if (error.code !== 11000) throw error;
+      return res.status(409).json({ error: 'Ya tienes una solicitud de este tipo pendiente.' });
+    }
+    res.sendStatus(204);
+  });
+
+  api.get('/privacy-requests', requireAdmin, async (req, res) => {
+    const requests = await privacyRequests.find({ pending: true }, { projection: { _id: 0 } })
+      .sort({ requestedAt: 1 }).limit(100).toArray();
+    res.json(requests);
+  });
+
+  api.patch('/privacy-requests', requireAdmin, async (req, res) => {
+    const { telegramId, kind, requestedAt } = req.body ?? {};
+    const date = typeof requestedAt === 'string' ? new Date(requestedAt) : null;
+    if (typeof telegramId !== 'string' || !/^[1-9]\d{0,19}$/.test(telegramId)
+      || (kind !== 'privacy' && kind !== 'correction') || !date || !Number.isFinite(+date)) {
+      return res.sendStatus(400);
+    }
+    const { matchedCount } = await privacyRequests.updateOne(
+      { telegramId, kind, requestedAt: date, pending: true },
+      { $set: { pending: false, resolvedAt: new Date(), resolvedBy: res.locals.account.telegramId } },
+    );
+    res.sendStatus(matchedCount ? 204 : 404);
   });
 
   api.get('/deletion-requests', requireAdmin, async (req, res) => {
@@ -262,7 +295,7 @@ export async function createApp({ db, secure = false, webRoot, keys = telegramKe
       next();
     });
     app.use(express.static(webRoot, { dotfiles: 'deny' }));
-    app.get('/cuenta', (req, res) => res.sendFile('index.html', { root: webRoot }));
+    app.get(['/cuenta', '/privacidad'], (req, res) => res.sendFile('index.html', { root: webRoot }));
   }
   app.use((error, req, res, next) => {
     if (res.headersSent) return next(error);
