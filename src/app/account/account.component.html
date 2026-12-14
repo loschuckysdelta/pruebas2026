@@ -43,36 +43,31 @@
           <button class="account-button" type="button" [disabled]="busy()" (click)="logout()">Cerrar sesión</button>
         </section>
       </div>
-
-      <section aria-labelledby="access-title">
-        <h2 id="access-title">Historial de accesos</h2>
-        <p>Tus últimos 100 ingresos, con la hora local de este dispositivo.</p>
-        <ul>
-          @for (access of user.accesses; track $index) {
-            <li><time [attr.datetime]="access">{{ access | date:'medium' }}</time></li>
-          }
-        </ul>
-      </section>
-
-      <section aria-labelledby="privacy-title">
-        <h2 id="privacy-title">Privacidad</h2>
-        <p>Guardamos el perfil que comparte Telegram, tu preferencia de apariencia y las fechas de acceso.</p>
-        @if (user.phone) {
-          <button class="account-button" type="button" [disabled]="busy()" (click)="removePhone()">Eliminar teléfono</button>
-        }
-        <button class="account-button danger" type="button" [disabled]="busy()" (click)="confirmDelete.showModal()">
-          Eliminar mi cuenta
-        </button>
-        <dialog #confirmDelete aria-labelledby="delete-title">
-          <h2 id="delete-title">Eliminar mi cuenta</h2>
-          <p>Se borrarán tu perfil, tus preferencias y tu historial. También se cerrarán todas tus sesiones.</p>
-          <form method="dialog">
-            <button class="account-button" autofocus>Cancelar</button>
-            <button class="account-button danger" type="button" (click)="deleteAccount(confirmDelete)">Eliminar definitivamente</button>
-          </form>
-        </dialog>
-      </section>
     </div>
+    <button class="account-button manage-data" type="button" [disabled]="busy()" (click)="dataSettings.showModal()">
+      Gestionar mis datos
+    </button>
+    <dialog #dataSettings aria-labelledby="data-settings-title">
+      <h2 id="data-settings-title">Gestionar mis datos</h2>
+      <form method="dialog" class="dialog-actions">
+        <button class="account-button" autofocus>Cerrar</button>
+        @if (user.phone) {
+          <button class="account-button" type="button" [disabled]="busy()"
+            (click)="dataSettings.close(); removePhone()">Quitar número de teléfono</button>
+        }
+        <button class="account-button danger" type="button" [disabled]="busy()"
+          (click)="dataSettings.close(); confirmDelete.showModal()">Solicitar eliminación de cuenta</button>
+      </form>
+    </dialog>
+    <dialog #confirmDelete aria-labelledby="delete-title">
+      <h2 id="delete-title">Confirmar eliminación de cuenta</h2>
+      <p>Se borrarán tu perfil, tus preferencias y tu historial. También se cerrarán todas tus sesiones.</p>
+      <form method="dialog" class="dialog-actions">
+        <button class="account-button" autofocus>Cancelar</button>
+        <button class="account-button danger" type="button" [disabled]="busy()"
+          (click)="deleteAccount(confirmDelete)">Eliminar definitivamente</button>
+      </form>
+    </dialog>
     <p role="status">{{ status() }}</p>
   }
 </main>
